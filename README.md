@@ -1,154 +1,263 @@
-# TailAdmin - Free Tailwind Admin Dashboard Template
+# CCS McLays B2B E-Commerce Demo
 
-TailAdmin is a high-quality, open-source, and **free Tailwind CSS admin template** that is perfect for creating data-rich backends,
-powerful web applications and dashboard-admin projects.
+A comprehensive B2B e-commerce platform demo showcasing a full-featured procurement system with multi-role access, budget management, and approval workflows.
 
-![TailAdmin Dashboard Preview](./banner.png)
+![CCS McLays B2B Platform](./banner.png)
 
 ## Overview
 
-TailAdmin provides essential UI components and layouts for building feature-rich, data-driven admin dashboards and control panels. It's built using:
+This demo platform simulates a complete B2B procurement system built for enterprise buyers and suppliers. It includes separate portals for buyers, approvers, and administrators, with features like budget tracking, order approvals, product catalogs, and comprehensive analytics.
 
-- HTML
-- Alpine.js
-- Tailwind CSS
-- and Webpack (for bundling)
+**Live Demo**: https://ouzifeng.github.io/syncspider-b2b-demo-fullfat/
 
-### Quick Links
+## Key Features
 
-- [✨ Visit Website](https://tailadmin.com)
-- [📄 Documentation](https://tailadmin.com/docs)
-- [⬇️ Download](https://tailadmin.com/download)
-- [🖌️ Figma Design File (Community Edition)](https://www.figma.com/community/file/1463141366275764364)
-- [⚡ Get PRO Version](https://tailadmin.com/pricing)
+### 👥 Multi-Role Access System
 
-### Demos
+#### **B2B Buyer Portal**
+- Self-service product catalog with search and filtering
+- Shopping cart with bulk ordering capabilities
+- Budget tracking across multiple cost centers
+- Order history and status tracking
+- Bulk CSV upload for large orders
+- Real-time budget availability checking
 
-- [Free Version](https://free-demo.tailadmin.com/)
-- [Pro Version](https://demo.tailadmin.com)
+#### **Approver Dashboard**
+- Pending order approval queue
+- Order review and approval workflows
+- Budget validation and override capabilities
+- PO number assignment
+- Approval history and audit trail
+- Multi-level approval routing
 
-### Other Versions
+#### **Admin Portal**
+- Analytics dashboard with sales metrics
+- Product management and catalog control
+- User management and permissions
+- Customer configuration and setup
+- Cost center management
+- Order monitoring and reporting
+- CSV data import capabilities
 
-- [Next.js Version](https://github.com/TailAdmin/free-nextjs-admin-dashboard)
-- [React.js Version](https://github.com/TailAdmin/free-react-tailwind-admin-dashboard)
-- [Vue.js Version](https://github.com/TailAdmin/vue-tailwind-admin-dashboard)
+### 🛒 B2B E-Commerce Features
 
-## Installation
+- **Product Catalog**: Searchable product database with detailed specifications
+- **Cart Management**: Persistent cart with quantity controls and pricing
+- **Bulk Ordering**: CSV upload for large order processing
+- **Budget Controls**: Real-time budget tracking and enforcement
+- **Approval Workflows**: Multi-tier approval system for purchase orders
+- **Order Tracking**: Complete order lifecycle management
+- **Cost Center Allocation**: Department-level budget distribution
+
+### 📊 Analytics & Reporting
+
+- Sales performance dashboards
+- Budget utilization metrics
+- Order approval analytics
+- Customer spending trends
+- Product performance tracking
+
+## Page Structure
+
+### Admin Pages
+- `index.html` - Analytics Dashboard
+- `product-management.html` - Product Catalog Management
+- `user-management.html` - User Administration
+- `customer-config.html` - Customer Setup & Configuration
+- `cost-centers.html` - Budget & Cost Center Management
+- `orders-panel.html` - Order Monitoring
+- `invite-users.html` - User Invitation System
+- `csv-upload.html` - Bulk Data Import
+
+### Approver Pages
+- `approver-dashboard.html` - Order Approval Queue
+- Order review and approval interface
+- Budget override controls
+
+### Buyer Portal Pages
+- `b2b-login.html` - B2B Portal Login
+- `buyer-dashboard.html` - Buyer Overview Dashboard
+- `buyer-products.html` - Product Catalog Browser
+- `buyer-product-detail.html` - Product Detail View
+- `buyer-cart.html` - Shopping Cart
+- `buyer-checkout.html` - Checkout Process
+- `buyer-orders.html` - Order History
+- `buyer-budget.html` - Budget Tracking
+- `buyer-bulk-upload.html` - CSV Order Upload
+
+### Authentication
+- `signin.html` - Admin Login
+- `signup.html` - Admin Registration
+- `b2b-login.html` - Buyer/Approver Login
+
+## Technology Stack
+
+- **Frontend**: HTML5, Alpine.js, Tailwind CSS v4
+- **Build Tool**: Webpack 5
+- **Charts**: ApexCharts, Chart.js
+- **UI Components**: Custom components with dark mode support
+- **Calendar**: FullCalendar
+- **Maps**: JSVectorMap
+- **File Upload**: Dropzone.js
+
+## Getting Started
 
 ### Prerequisites
 
-To get started with TailAdmin, ensure you have the following prerequisites installed and set up:
-
 - Node.js 18.x or later
+- npm or yarn
 
-### Cloning the Repository
+### Installation
 
-Clone the repository using the following command:
-
+1. Clone the repository:
 ```bash
-git clone https://github.com/TailAdmin/tailadmin-free-tailwind-dashboard-template.git
+git clone https://github.com/ouzifeng/syncspider-b2b-demo-fullfat.git
+cd syncspider-b2b-demo-fullfat
 ```
 
-> Windows Users: place the repository near the root of your drive if you face issues while cloning.
+2. Install dependencies:
+```bash
+npm install
+```
 
-1. Install dependencies:
+3. Start the development server:
+```bash
+npm start
+```
 
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
+The application will open in your browser at `http://localhost:3000`
 
-2. Start the development server:
-   ```bash
-   npm run start
-   # or
-   yarn start
-   ```
+### Build for Production
 
-## Components
+```bash
+npm run build
+```
 
-TailAdmin is a pre-designed starting point for building a web-based dashboard using HTML, Alpine.js and Tailwind CSS. The template includes:
+The production files will be generated in the `build/` directory.
 
-- Sophisticated and accessible sidebar
-- Data visualization components
-- Prebuilt profile management and 404 page
-- Tables and Charts(Line and Bar)
-- Authentication forms and input elements
-- Alerts, Dropdowns, Modals, Buttons and more
-- Can't forget Dark Mode 🕶️
+### Deploy to GitHub Pages
 
-## Feature Comparison
+```bash
+npm run deploy
+```
 
-### Free Version
+## Demo Access Points
 
-- 1 Unique Dashboard
-- 30+ dashboard components
-- 50+ UI elements
-- Basic Figma design files
-- Community support
+### Admin Portal Access
+- **URL**: `/index.html` or `/signin.html`
+- **Purpose**: Analytics, product management, user administration
+- **Features**: Full system configuration and monitoring
 
-### Pro Version
+### B2B Portal Access
+- **URL**: `/b2b-login.html`
+- **Purpose**: Buyer and approver interfaces
+- **Buyer Role**: Product browsing, cart, checkout, budget tracking
+- **Approver Role**: Order approvals, budget validation
 
-- 7 Unique Dashboards: Analytics, Ecommerce, Marketing, CRM, Stocks (more coming soon)
-- 500+ dashboard components and UI elements
-- Complete Figma design system file
-- Email support
+## User Roles
 
-To learn more about pro version features and pricing, visit our [pricing page](https://tailadmin.com/pricing).
+### 1. **Administrator**
+Full system access including:
+- Analytics and reporting
+- Product catalog management
+- User and customer management
+- Cost center configuration
+- System settings
 
-## Update Logs
+### 2. **Approver**
+Order approval capabilities:
+- Review pending orders
+- Approve/reject purchase requests
+- Assign PO numbers
+- Budget override authority
+- Approval history access
 
-### Version 2.0.1 - [February 27, 2025]
+### 3. **Buyer**
+Procurement user with:
+- Product catalog access
+- Shopping cart functionality
+- Budget visibility
+- Order submission
+- Order history tracking
+- Bulk upload capabilities
 
-#### Update Overview
+## Project Structure
 
-- Upgraded to Tailwind CSS v4 for better performance and efficiency.
-- Updated class usage to match the latest syntax and features.
-- Replaced deprecated class and optimized styles.
+```
+├── src/
+│   ├── index.html              # Admin Analytics Dashboard
+│   ├── b2b-login.html          # B2B Portal Login
+│   ├── buyer-*.html            # Buyer Portal Pages
+│   ├── approver-dashboard.html # Approver Dashboard
+│   ├── *-management.html       # Admin Management Pages
+│   ├── js/
+│   │   ├── index.js            # Main JS entry point
+│   │   └── components/         # Reusable components
+│   ├── css/
+│   │   └── style.css           # Custom styles
+│   ├── images/                 # Image assets
+│   └── partials/               # Reusable HTML components
+├── build/                      # Production build output
+├── .github/
+│   └── workflows/
+│       └── deploy.yml          # GitHub Actions deployment
+├── webpack.config.js           # Build configuration
+└── package.json               # Dependencies and scripts
+```
 
-#### Next Steps
+## Available Scripts
 
-- Run npm install or yarn install to update dependencies.
-- Check for any style changes or compatibility issues.
-- Refer to the Tailwind CSS v4 [Migration Guide](https://tailwindcss.com/docs/upgrade-guide) on this release. if needed.
-- This update keeps the project up to date with the latest Tailwind improvements. 🚀
+- `npm start` - Start development server on port 3000
+- `npm run build` - Build for production
+- `npm run deploy` - Deploy to GitHub Pages
+- `npm run sort` - Format code with Prettier
 
-### Version 2.0.0 - [February 2025]
+## Features Showcase
 
-Major update with comprehensive redesign and new features.
+### Budget Management
+Real-time budget tracking with visual indicators, multi-cost center support, and automatic budget validation during checkout.
 
-#### Major Improvements
+### Approval Workflows
+Configurable multi-tier approval routing based on order value, automatic notification system, and comprehensive audit trails.
 
-- Complete UI redesign of all pages and components
-- Enhanced user interface with new elements
-- Improved responsiveness and accessibility
-- New features: collapsible sidebar, chat, and calendar
-- Updated data visualization components
+### Bulk Ordering
+CSV template download, validation and preview before submission, and automatic error detection and reporting.
 
-#### New Features
+### Product Catalog
+Advanced search and filtering, product variants and specifications, real-time inventory visibility, and pricing tiers for different customers.
 
-- Redesigned dashboards (Ecommerce, Analytics, Marketing, CRM)
-- Enhanced navigation with improved header and breadcrumbs
-- Advanced table components with sorting and filtering
-- New UI components (Avatar, Alert, Ribbon)
-- Full-featured calendar with drag-and-drop
+### Analytics Dashboard
+Sales performance metrics, budget utilization tracking, top products and customers, and order approval statistics.
 
-#### Breaking Changes
+## Browser Support
 
-- Updated sidebar component API
-- New charting library implementation
-- Revised authentication system
-- **Deprecations:** SimpleTable component and legacy icon set
+- Chrome (latest)
+- Firefox (latest)
+- Safari (latest)
+- Edge (latest)
 
-#### Previous Versions
+## Dark Mode
 
-For detailed changelogs of previous versions (1.0.0 - 1.3.0), visit our [documentation](https://tailadmin.com/docs/update-logs/).
+The entire platform supports dark mode with automatic preference detection and manual toggle in the UI.
 
 ## License
 
-The community edition of TailAdmin is released under the MIT License.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## Support
+## Support & Contact
 
-If you find this project helpful, please consider giving it a star on GitHub. Your support helps us continue developing and maintaining this template.
+For questions or support regarding this demo:
+- Create an issue in the GitHub repository
+- Contact: CCS McLays Team
+
+## Acknowledgments
+
+Built with:
+- [Tailwind CSS](https://tailwindcss.com)
+- [Alpine.js](https://alpinejs.dev)
+- [ApexCharts](https://apexcharts.com)
+- [FullCalendar](https://fullcalendar.io)
+
+---
+
+**Note**: This is a demonstration platform. All data shown is sample data for demonstration purposes only.
