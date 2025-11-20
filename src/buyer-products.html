@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>Browse Products | CCS McLays Procurement Portal</title>
+  </head>
+  <body
+    x-data="{
+      page: 'buyerProducts',
+      'loaded': true,
+      'darkMode': false,
+      'cartCount': 3,
+      'user': {
+        name: 'Sarah Mitchell',
+        email: 'sarah.mitchell@hugoboss.com',
+        company: 'Hugo Boss',
+        role: 'Buyer'
+      },
+      'selectedCategory': 'all',
+      'selectedCostCenter': 'all',
+      'sortBy': 'name',
+      'viewMode': 'grid',
+      'products': [
+        { id: 1, name: 'Staff Uniform - Polo Shirt', sku: 'UNI-POLO-BLK', price: 14.99, image: 'https://www.safewearuk.com/image/cache/data/Riverbank%20School/Riverbank%20UC101-1000x1000.jpg', category: 'Uniforms', costCenter: 'Uniforms', stock: 450, unit: 'each', hasVariants: true, images: ['https://www.safewearuk.com/image/cache/data/Riverbank%20School/Riverbank%20UC101-1000x1000.jpg', 'https://www.safewearuk.com/image/cache/data/Riverbank%20School/Riverbank%20UC101-1000x1000.jpg', 'https://www.safewearuk.com/image/cache/data/Riverbank%20School/Riverbank%20UC101-1000x1000.jpg'] },
+        { id: 2, name: 'Branded Carrier Bags - Large', sku: 'BAG-CAR-LG', price: 12.50, image: 'https://www.fast-printed-bags.co.uk/cdn/shop/products/43_7e43bc47-0919-44fc-ad7c-2498c24f3661_800x.png?v=1671624755', category: 'Packaging & Bags', costCenter: 'Packaging & Bags', stock: 2400, unit: 'pack of 100', images: ['https://www.fast-printed-bags.co.uk/cdn/shop/products/43_7e43bc47-0919-44fc-ad7c-2498c24f3661_800x.png?v=1671624755', 'https://www.fast-printed-bags.co.uk/cdn/shop/products/43_7e43bc47-0919-44fc-ad7c-2498c24f3661_800x.png?v=1671624755', 'https://www.fast-printed-bags.co.uk/cdn/shop/products/43_7e43bc47-0919-44fc-ad7c-2498c24f3661_800x.png?v=1671624755'] },
+        { id: 3, name: 'Till Rolls (Thermal 80mm)', sku: 'TILL-80-TH', price: 8.99, image: 'https://tillrollsglobal.co.uk/cdn/shop/files/8080_0c858809-2c28-4998-b3c8-c76312f86444.jpg?v=1710840390', category: 'Store Consumables', costCenter: 'Store Consumables', stock: 5000, unit: 'box of 20', images: ['https://tillrollsglobal.co.uk/cdn/shop/files/8080_0c858809-2c28-4998-b3c8-c76312f86444.jpg?v=1710840390', 'https://tillrollsglobal.co.uk/cdn/shop/files/8080_0c858809-2c28-4998-b3c8-c76312f86444.jpg?v=1710840390', 'https://tillrollsglobal.co.uk/cdn/shop/files/8080_0c858809-2c28-4998-b3c8-c76312f86444.jpg?v=1710840390'] },
+        { id: 4, name: 'Premium Gift Boxes', sku: 'BOX-GIFT-P', price: 15.75, image: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=400&h=400&fit=crop', category: 'Packaging & Bags', costCenter: 'Packaging & Bags', stock: 850, unit: 'pack of 50', images: ['https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=400&h=400&fit=crop'] },
+        { id: 5, name: 'Wooden Clothes Hangers', sku: 'HANG-WOOD', price: 22.00, image: 'https://m.media-amazon.com/images/I/81hmUVaTTLL.jpg', category: 'Hangers & Fixtures', costCenter: 'Hangers & Fixtures', stock: 1200, unit: 'box of 100', images: ['https://m.media-amazon.com/images/I/81hmUVaTTLL.jpg', 'https://m.media-amazon.com/images/I/81hmUVaTTLL.jpg', 'https://m.media-amazon.com/images/I/81hmUVaTTLL.jpg'] },
+        { id: 6, name: 'Blue Roll (2-Ply)', sku: 'BLUE-ROLL-2', price: 18.50, image: 'https://www.mscdirect.co.uk/media/catalog/product/G/L/GLH-00025_15.jpg?optimize=medium&bg-color=255,255,255&fit=bounds&height=510&width=595&canvas=595:510', category: 'Cleaning Supplies', costCenter: 'Cleaning Supplies', stock: 3200, unit: 'case of 6', images: ['https://www.mscdirect.co.uk/media/catalog/product/G/L/GLH-00025_15.jpg?optimize=medium&bg-color=255,255,255&fit=bounds&height=510&width=595&canvas=595:510', 'https://www.mscdirect.co.uk/media/catalog/product/G/L/GLH-00025_15.jpg?optimize=medium&bg-color=255,255,255&fit=bounds&height=510&width=595&canvas=595:510', 'https://www.mscdirect.co.uk/media/catalog/product/G/L/GLH-00025_15.jpg?optimize=medium&bg-color=255,255,255&fit=bounds&height=510&width=595&canvas=595:510'] },
+        { id: 7, name: 'Toilet Paper (3-Ply)', sku: 'TP-3PLY-WHT', price: 24.99, image: 'https://m.media-amazon.com/images/I/81bukCTaEeL.jpg', category: 'Store Consumables', costCenter: 'Store Consumables', stock: 5500, unit: 'case of 36', images: ['https://m.media-amazon.com/images/I/81bukCTaEeL.jpg', 'https://m.media-amazon.com/images/I/81bukCTaEeL.jpg', 'https://m.media-amazon.com/images/I/81bukCTaEeL.jpg'] },
+        { id: 8, name: 'Hand Sanitizer (5L)', sku: 'SAN-HAND-5L', price: 28.00, image: 'https://images.unsplash.com/photo-1584744982491-665216d95f8b?w=400&h=400&fit=crop', category: 'Cleaning Supplies', costCenter: 'Cleaning Supplies', stock: 800, unit: 'bottle', images: ['https://images.unsplash.com/photo-1584744982491-665216d95f8b?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1584744982491-665216d95f8b?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1584744982491-665216d95f8b?w=400&h=400&fit=crop'] },
+        { id: 9, name: 'Security Tags', sku: 'SEC-TAG-STD', price: 35.00, image: 'https://www.securitytags.com/wp-content/uploads/2017/05/IMG_0410-Copy-2.jpg', category: 'Store Consumables', costCenter: 'Store Consumables', stock: 3500, unit: 'pack of 500', images: ['https://www.securitytags.com/wp-content/uploads/2017/05/IMG_0410-Copy-2.jpg', 'https://www.securitytags.com/wp-content/uploads/2017/05/IMG_0410-Copy-2.jpg', 'https://www.securitytags.com/wp-content/uploads/2017/05/IMG_0410-Copy-2.jpg'] },
+        { id: 10, name: 'Mailing Bags (Branded)', sku: 'BAG-MAIL-BR', price: 9.99, image: 'https://www.oversolve.co.uk/wp-content/uploads/2022/01/snugzy.jpg', category: 'Packaging & Bags', costCenter: 'Packaging & Bags', stock: 6000, unit: 'pack of 200', images: ['https://www.oversolve.co.uk/wp-content/uploads/2022/01/snugzy.jpg', 'https://www.oversolve.co.uk/wp-content/uploads/2022/01/snugzy.jpg', 'https://www.oversolve.co.uk/wp-content/uploads/2022/01/snugzy.jpg'] },
+        { id: 11, name: 'Acrylic Display Stand', sku: 'DISP-ACR-A4', price: 32.50, image: 'https://displaypro.co.uk/cdn/shop/products/Displaypro3StepDisplayStandClearAcrylic.jpg?v=1743759837&width=1080', category: 'Hangers & Fixtures', costCenter: 'Hangers & Fixtures', stock: 120, unit: 'each', images: ['https://displaypro.co.uk/cdn/shop/products/Displaypro3StepDisplayStandClearAcrylic.jpg?v=1743759837&width=1080', 'https://displaypro.co.uk/cdn/shop/products/Displaypro3StepDisplayStandClearAcrylic.jpg?v=1743759837&width=1080', 'https://displaypro.co.uk/cdn/shop/products/Displaypro3StepDisplayStandClearAcrylic.jpg?v=1743759837&width=1080'] },
+        { id: 12, name: 'Gift Wrap Ribbon', sku: 'RIBBON-AST', price: 12.99, image: 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=400&h=400&fit=crop', category: 'Packaging & Bags', costCenter: 'Packaging & Bags', stock: 920, unit: 'assorted pack', images: ['https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=400&h=400&fit=crop'] }
+      ],
+      get filteredProducts() {
+        let filtered = this.products;
+        if (this.selectedCategory !== 'all') {
+          filtered = filtered.filter(p => p.category === this.selectedCategory);
+        }
+        if (this.selectedCostCenter !== 'all') {
+          filtered = filtered.filter(p => p.costCenter === this.selectedCostCenter);
+        }
+        if (this.sortBy === 'price-low') {
+          filtered = [...filtered].sort((a, b) => a.price - b.price);
+        } else if (this.sortBy === 'price-high') {
+          filtered = [...filtered].sort((a, b) => b.price - a.price);
+        } else if (this.sortBy === 'name') {
+          filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+        }
+        return filtered;
+      },
+      addToCart(product) {
+        this.cartCount++;
+        alert('Added to cart: ' + product.name);
+      },
+      formatPrice(price) {
+        return '£' + price.toFixed(2);
+      }
+    }"
+    x-init="
+         darkMode = JSON.parse(localStorage.getItem('darkMode'));
+         $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)))"
+    :class="{'dark bg-gray-900': darkMode === true}"
+  >
+    <!-- ===== Preloader Start ===== -->
+    <include src="./partials/preloader.html"></include>
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Container ===== -->
+    <div class="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- ===== Top Navigation Bar ===== -->
+      <include src="./partials/buyer-nav.html"></include>
+
+      <!-- ===== Main Content ===== -->
+      <main class="flex-1 py-8">
+        <div class="px-4 mx-auto max-w-screen-2xl sm:px-6 lg:px-8">
+          <!-- Page Header -->
+          <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Browse Products</h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">
+              <span x-text="filteredProducts.length"></span> products available
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-8 lg:grid-cols-4">
+            <!-- Sidebar Filters -->
+            <div class="lg:col-span-1">
+              <div class="p-6 bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700 sticky top-24">
+                <h3 class="mb-4 text-lg font-bold text-gray-900 dark:text-white">Filters</h3>
+
+                <!-- Category Filter -->
+                <div class="mb-6">
+                  <label class="block mb-3 text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
+                  <select x-model="selectedCategory" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                    <option value="all">All Categories</option>
+                    <option value="Packaging & Bags">Packaging & Bags</option>
+                    <option value="Store Consumables">Store Consumables</option>
+                    <option value="Hangers & Fixtures">Hangers & Fixtures</option>
+                    <option value="Cleaning Supplies">Cleaning Supplies</option>
+                    <option value="Uniforms">Uniforms</option>
+                  </select>
+                </div>
+
+                <!-- Cost Center Filter -->
+                <div class="mb-6">
+                  <label class="block mb-3 text-sm font-medium text-gray-700 dark:text-gray-300">Cost Center</label>
+                  <select x-model="selectedCostCenter" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                    <option value="all">All Cost Centers</option>
+                    <option value="Packaging & Bags">Packaging & Bags</option>
+                    <option value="Store Consumables">Store Consumables</option>
+                    <option value="Cleaning Supplies">Cleaning Supplies</option>
+                    <option value="Hangers & Fixtures">Hangers & Fixtures</option>
+                  </select>
+                </div>
+
+                <!-- Sort By -->
+                <div class="mb-6">
+                  <label class="block mb-3 text-sm font-medium text-gray-700 dark:text-gray-300">Sort By</label>
+                  <select x-model="sortBy" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                    <option value="name">Name (A-Z)</option>
+                    <option value="price-low">Price (Low to High)</option>
+                    <option value="price-high">Price (High to Low)</option>
+                  </select>
+                </div>
+
+                <!-- Clear Filters -->
+                <button @click="selectedCategory = 'all'; selectedCostCenter = 'all'; sortBy = 'name'" class="w-full px-4 py-2 text-sm font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 dark:text-blue-400 dark:border-blue-400 dark:hover:bg-blue-900/20">
+                  Clear All Filters
+                </button>
+              </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="lg:col-span-3">
+              <!-- View Toggle -->
+              <div class="flex items-center justify-between mb-6">
+                <p class="text-sm text-gray-600 dark:text-gray-400">
+                  Showing <span x-text="filteredProducts.length"></span> products
+                </p>
+                <div class="flex items-center gap-2">
+                  <button @click="viewMode = 'grid'" :class="viewMode === 'grid' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 dark:bg-gray-800 dark:text-gray-300'" class="p-2 border border-gray-300 rounded-lg dark:border-gray-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                  </button>
+                  <button @click="viewMode = 'list'" :class="viewMode === 'list' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 dark:bg-gray-800 dark:text-gray-300'" class="p-2 border border-gray-300 rounded-lg dark:border-gray-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Grid View -->
+              <div x-show="viewMode === 'grid'" class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+                <template x-for="product in filteredProducts" :key="product.id">
+                  <div class="overflow-hidden bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700 hover:shadow-lg transition-shadow">
+                    <!-- Product Image -->
+                    <a :href="'buyer-product-detail.html?id=' + product.id" class="block relative overflow-hidden aspect-square">
+                      <img :src="product.image" :alt="product.name" class="object-cover w-full h-full hover:scale-105 transition-transform duration-300" />
+                      <span x-show="product.hasVariants" class="absolute top-3 right-3 px-2 py-1 text-xs font-medium text-white bg-blue-600 rounded-full">
+                        Multiple Sizes
+                      </span>
+                    </a>
+
+                    <!-- Product Info -->
+                    <div class="p-4">
+                      <p class="mb-1 text-xs text-gray-500 dark:text-gray-400" x-text="product.category"></p>
+                      <a :href="'buyer-product-detail.html?id=' + product.id" class="block mb-2">
+                        <h3 class="text-base font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 line-clamp-2" x-text="product.name"></h3>
+                      </a>
+                      <p class="mb-1 text-xs text-gray-500 dark:text-gray-400">SKU: <span x-text="product.sku"></span></p>
+                      <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">
+                        <span class="text-green-600 dark:text-green-400" x-text="product.stock"></span> in stock
+                      </p>
+
+                      <div class="flex items-center justify-between">
+                        <div>
+                          <p class="text-2xl font-bold text-gray-900 dark:text-white" x-text="formatPrice(product.price)"></p>
+                          <p class="text-xs text-gray-500 dark:text-gray-400">per <span x-text="product.unit"></span></p>
+                        </div>
+                        <button @click="addToCart(product)" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
+                          Add to Cart
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+              </div>
+
+              <!-- List View -->
+              <div x-show="viewMode === 'list'" class="space-y-4">
+                <template x-for="product in filteredProducts" :key="product.id">
+                  <div class="flex gap-4 p-4 bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700 hover:shadow-lg transition-shadow">
+                    <a :href="'buyer-product-detail.html?id=' + product.id" class="flex-shrink-0">
+                      <img :src="product.image" :alt="product.name" class="object-cover w-32 h-32 rounded-lg" />
+                    </a>
+                    <div class="flex-1">
+                      <p class="mb-1 text-xs text-gray-500 dark:text-gray-400" x-text="product.category"></p>
+                      <a :href="'buyer-product-detail.html?id=' + product.id">
+                        <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400" x-text="product.name"></h3>
+                      </a>
+                      <p class="mb-1 text-sm text-gray-500 dark:text-gray-400">SKU: <span x-text="product.sku"></span></p>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        <span class="text-green-600 dark:text-green-400" x-text="product.stock"></span> in stock
+                      </p>
+                    </div>
+                    <div class="flex flex-col items-end justify-between">
+                      <div class="text-right">
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white" x-text="formatPrice(product.price)"></p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">per <span x-text="product.unit"></span></p>
+                      </div>
+                      <button @click="addToCart(product)" class="px-6 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
+                        Add to Cart
+                      </button>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ===== Footer ===== -->
+      <footer class="py-6 mt-8 bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+        <div class="px-4 mx-auto max-w-screen-2xl sm:px-6 lg:px-8">
+          <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+              © 2025 CCS McLays. All rights reserved.
+            </p>
+            <div class="flex items-center gap-6 text-sm">
+              <a href="#" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">Help & Support</a>
+              <a href="#" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">Terms & Conditions</a>
+              <a href="#" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">Privacy Policy</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <!-- ===== Page Container End ===== -->
+  </body>
+</html>

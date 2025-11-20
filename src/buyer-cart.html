@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>Shopping Cart | CCS McLays Procurement Portal</title>
+  </head>
+  <body
+    x-data="{
+      page: 'buyerCart',
+      'loaded': true,
+      'darkMode': false,
+      'cartCount': 3,
+      'user': {
+        name: 'Sarah Mitchell',
+        email: 'sarah.mitchell@hugoboss.com',
+        company: 'Hugo Boss',
+        role: 'Buyer'
+      },
+      'showMultiStoreModal': false,
+      'showSuccessNotification': false,
+      'successMessage': '',
+      'currentMultiStoreItem': null,
+      'availableStores': [
+        { id: 'STORE-HQ', name: 'Head Office', region: 'Central' },
+        { id: 'STORE-MAN-001', name: 'Manchester Arndale', region: 'North' },
+        { id: 'STORE-BHM-001', name: 'Birmingham Bullring', region: 'Midlands' },
+        { id: 'STORE-LON-OXF', name: 'London Oxford Street', region: 'South' },
+        { id: 'STORE-LED-001', name: 'Leeds Trinity', region: 'North' },
+        { id: 'STORE-GLA-001', name: 'Glasgow Buchanan', region: 'Scotland' },
+        { id: 'STORE-EDI-001', name: 'Edinburgh Princes St', region: 'Scotland' },
+        { id: 'STORE-LIV-001', name: 'Liverpool ONE', region: 'North' },
+        { id: 'STORE-BRI-001', name: 'Bristol Cabot Circus', region: 'South West' },
+        { id: 'STORE-NEW-001', name: 'Newcastle Eldon Square', region: 'North East' }
+      ],
+      'selectedStores': {},
+      'storeQuantities': {},
+      'cartItems': [
+        { id: 2, name: 'Branded Carrier Bags - Large', sku: 'BAG-CAR-LG', price: 12.50, qty: 10, image: 'https://www.fast-printed-bags.co.uk/cdn/shop/products/43_7e43bc47-0919-44fc-ad7c-2498c24f3661_800x.png?v=1671624755', costCenter: 'Packaging & Bags', address: 'Head Office' },
+        { id: 3, name: 'Till Rolls (Thermal 80mm)', sku: 'TILL-80-TH', price: 8.99, qty: 25, image: 'https://tillrollsglobal.co.uk/cdn/shop/files/8080_0c858809-2c28-4998-b3c8-c76312f86444.jpg?v=1710840390', costCenter: 'Store Consumables', address: 'Head Office' },
+        { id: 6, name: 'Blue Roll (2-Ply)', sku: 'BLUE-ROLL-2', price: 18.50, qty: 15, image: 'https://www.mscdirect.co.uk/media/catalog/product/G/L/GLH-00025_15.jpg?optimize=medium&bg-color=255,255,255&fit=bounds&height=510&width=595&canvas=595:510', costCenter: 'Cleaning Supplies', address: 'Store - Manchester' }
+      ],
+      'budgets': {
+        'Packaging & Bags': { used: 10200, total: 12000 },
+        'Store Consumables': { used: 7820, total: 8500 },
+        'Cleaning Supplies': { used: 3200, total: 5000 }
+      },
+      get subtotal() {
+        return this.cartItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      },
+      get budgetImpact() {
+        const impact = {};
+        this.cartItems.forEach(item => {
+          const lineTotal = item.price * item.qty;
+          if (!impact[item.costCenter]) impact[item.costCenter] = 0;
+          impact[item.costCenter] += lineTotal;
+        });
+        return impact;
+      },
+      getBudgetWarning(costCenter, amount) {
+        const budget = this.budgets[costCenter];
+        if (!budget) return null;
+        const newUsed = budget.used + amount;
+        const percent = (newUsed / budget.total) * 100;
+
+        if (newUsed > budget.total) {
+          return { type: 'error', message: 'Budget exceeded - requires approval' };
+        } else if (percent >= 85) {
+          return { type: 'warning', message: Math.round(percent) + '% of budget will be used' };
+        }
+        return null;
+      },
+      removeItem(index) {
+        this.cartItems.splice(index, 1);
+        this.cartCount = this.cartItems.length;
+      },
+      updateQty(item, newQty) {
+        if (newQty > 0) {
+          item.qty = newQty;
+        }
+      },
+      formatCurrency(amount) {
+        return '£' + amount.toFixed(2);
+      },
+      openMultiStoreSelector(item) {
+        this.currentMultiStoreItem = item;
+        this.selectedStores = {};
+        this.storeQuantities = {};
+        // Pre-fill with default quantity
+        this.availableStores.forEach(store => {
+          this.storeQuantities[store.id] = item.qty;
+        });
+        this.showMultiStoreModal = true;
+      },
+      toggleStore(storeId) {
+        if (this.selectedStores[storeId]) {
+          delete this.selectedStores[storeId];
+        } else {
+          this.selectedStores[storeId] = true;
+        }
+      },
+      selectAllStores() {
+        this.availableStores.forEach(store => {
+          this.selectedStores[store.id] = true;
+        });
+      },
+      deselectAllStores() {
+        this.selectedStores = {};
+      },
+      applyMultiStoreSelection() {
+        const selectedCount = Object.keys(this.selectedStores).length;
+        if (selectedCount === 0) {
+          alert('Please select at least one store');
+          return;
+        }
+
+        // Calculate total items
+        let totalItems = 0;
+
+        Object.keys(this.selectedStores).forEach(storeId => {
+          const qty = parseInt(this.storeQuantities[storeId]) || 0;
+          totalItems += qty;
+        });
+
+        // Close modal
+        this.showMultiStoreModal = false;
+
+        // Show success notification
+        this.successMessage = selectedCount + ' order lines created with ' + totalItems + ' total items for ' + this.currentMultiStoreItem.name;
+        this.showSuccessNotification = true;
+
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+          this.showSuccessNotification = false;
+        }, 5000);
+
+        this.currentMultiStoreItem = null;
+      },
+      get selectedStoreCount() {
+        return Object.keys(this.selectedStores).length;
+      },
+      get totalMultiStoreItems() {
+        let total = 0;
+        Object.keys(this.selectedStores).forEach(storeId => {
+          total += parseInt(this.storeQuantities[storeId]) || 0;
+        });
+        return total;
+      }
+    }"
+    x-init="
+         darkMode = JSON.parse(localStorage.getItem('darkMode'));
+         $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)))"
+    :class="{'dark bg-gray-900': darkMode === true}"
+  >
+    <!-- ===== Preloader Start ===== -->
+    <include src="./partials/preloader.html"></include>
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Container ===== -->
+    <div class="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- ===== Top Navigation Bar ===== -->
+      <include src="./partials/buyer-nav.html"></include>
+
+      <!-- ===== Main Content ===== -->
+      <main class="flex-1 py-8">
+        <div class="px-4 mx-auto max-w-screen-2xl sm:px-6 lg:px-8">
+          <!-- Success Notification -->
+          <div
+            x-show="showSuccessNotification"
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0 transform translate-y-2"
+            x-transition:enter-end="opacity-100 transform translate-y-0"
+            x-transition:leave="transition ease-in duration-200"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed top-20 right-4 z-50 max-w-md"
+          >
+            <div class="p-4 border-l-4 border-green-500 rounded-lg shadow-lg bg-green-50 dark:bg-green-900/20">
+              <div class="flex items-start gap-3">
+                <div class="flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30">
+                  <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <div class="flex-1">
+                  <p class="text-sm font-semibold text-green-800 dark:text-green-300">Multi-Store Order Created!</p>
+                  <p class="mt-1 text-sm text-green-700 dark:text-green-400" x-text="successMessage"></p>
+                </div>
+                <button @click="showSuccessNotification = false" class="text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <!-- Page Header -->
+          <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Shopping Cart</h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">
+              <span x-text="cartItems.length"></span> items in your cart
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+            <!-- Cart Items -->
+            <div class="lg:col-span-2 space-y-4">
+              <template x-for="(item, index) in cartItems" :key="item.id">
+                <div class="p-6 bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700">
+                  <div class="flex gap-4">
+                    <!-- Product Image -->
+                    <img :src="item.image" :alt="item.name" class="object-cover w-24 h-24 rounded-lg" />
+
+                    <!-- Product Info -->
+                    <div class="flex-1">
+                      <h3 class="text-lg font-semibold text-gray-900 dark:text-white" x-text="item.name"></h3>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">SKU: <span x-text="item.sku"></span></p>
+                      <p class="mt-2 text-xl font-bold text-gray-900 dark:text-white" x-text="formatCurrency(item.price)"></p>
+
+                      <!-- Quantity -->
+                      <div class="flex items-center gap-4 mt-4">
+                        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Quantity:</label>
+                        <div class="flex items-center border border-gray-300 rounded-lg dark:border-gray-600">
+                          <button @click="updateQty(item, item.qty - 1)" class="px-3 py-1 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">-</button>
+                          <input type="number" x-model.number="item.qty" min="1" class="w-16 px-2 py-1 text-center border-x border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white focus:outline-none" />
+                          <button @click="updateQty(item, item.qty + 1)" class="px-3 py-1 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">+</button>
+                        </div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          Subtotal: <span class="font-semibold text-gray-900 dark:text-white" x-text="formatCurrency(item.price * item.qty)"></span>
+                        </p>
+                      </div>
+
+                      <!-- Cost Center & Delivery -->
+                      <div class="grid grid-cols-2 gap-4 mt-4">
+                        <div>
+                          <label class="block mb-1 text-xs font-medium text-gray-700 dark:text-gray-300">Cost Center</label>
+                          <select x-model="item.costCenter" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                            <option>Packaging & Bags</option>
+                            <option>Store Consumables</option>
+                            <option>Cleaning Supplies</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label class="block mb-1 text-xs font-medium text-gray-700 dark:text-gray-300">Delivery Address</label>
+                          <select x-model="item.address" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                            <option>Head Office</option>
+                            <option>Store - Manchester</option>
+                            <option>Store - Birmingham</option>
+                            <option>Store - London Oxford St</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <!-- Multi-Store Delivery Button -->
+                      <div class="p-3 mt-4 border-l-4 border-blue-500 rounded-lg bg-blue-50 dark:bg-blue-900/20">
+                        <div class="flex items-center justify-between">
+                          <div>
+                            <p class="text-sm font-medium text-blue-900 dark:text-blue-300">Need to send to multiple stores?</p>
+                            <p class="text-xs text-blue-700 dark:text-blue-400">Select multiple delivery locations at once</p>
+                          </div>
+                          <button @click="openMultiStoreSelector(item)" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 whitespace-nowrap">
+                            Select Stores
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- Remove Button -->
+                      <button @click="removeItem(index)" class="mt-4 text-sm font-medium text-red-600 hover:text-red-700 dark:text-red-400">
+                        Remove from cart
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </template>
+
+              <!-- Empty Cart -->
+              <div x-show="cartItems.length === 0" class="p-12 text-center bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700">
+                <svg class="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <p class="text-lg font-semibold text-gray-900 dark:text-white">Your cart is empty</p>
+                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Add some products to get started</p>
+                <a href="buyer-products.html" class="inline-block px-6 py-3 mt-6 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">
+                  Browse Products
+                </a>
+              </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="lg:col-span-1">
+              <div class="p-6 bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700 sticky top-24">
+                <h2 class="mb-6 text-xl font-bold text-gray-900 dark:text-white">Order Summary</h2>
+
+                <!-- Subtotal -->
+                <div class="flex items-center justify-between pb-4 mb-4 border-b border-gray-200 dark:border-gray-700">
+                  <span class="text-gray-600 dark:text-gray-400">Subtotal</span>
+                  <span class="text-xl font-bold text-gray-900 dark:text-white" x-text="formatCurrency(subtotal)"></span>
+                </div>
+
+                <!-- Budget Impact -->
+                <div class="mb-6">
+                  <h3 class="mb-3 text-sm font-semibold text-gray-900 dark:text-white">Budget Impact</h3>
+                  <div class="space-y-3">
+                    <template x-for="(amount, costCenter) in budgetImpact" :key="costCenter">
+                      <div>
+                        <div class="flex items-center justify-between mb-1">
+                          <span class="text-xs text-gray-600 dark:text-gray-400" x-text="costCenter"></span>
+                          <span class="text-xs font-semibold text-gray-900 dark:text-white" x-text="formatCurrency(amount)"></span>
+                        </div>
+                        <template x-if="getBudgetWarning(costCenter, amount)">
+                          <div>
+                            <p
+                              class="text-xs font-medium px-2 py-1 rounded"
+                              :class="getBudgetWarning(costCenter, amount).type === 'error' ? 'bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400' : 'bg-orange-50 text-orange-700 dark:bg-orange-900/20 dark:text-orange-400'"
+                              x-text="getBudgetWarning(costCenter, amount).message"
+                            ></p>
+                          </div>
+                        </template>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+
+                <!-- Budget Alert -->
+                <div x-show="Object.keys(budgetImpact).some(cc => getBudgetWarning(cc, budgetImpact[cc])?.type === 'error')" class="p-4 mb-6 border-l-4 border-red-500 rounded-lg bg-red-50 dark:bg-red-900/20">
+                  <div class="flex items-start gap-3">
+                    <svg class="w-5 h-5 mt-0.5 text-red-600 dark:text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <div>
+                      <p class="text-sm font-medium text-red-800 dark:text-red-300">Budget Exceeded</p>
+                      <p class="mt-1 text-xs text-red-700 dark:text-red-400">
+                        This order will require approval from your manager
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Proceed to Checkout -->
+                <a href="buyer-checkout.html" x-show="cartItems.length > 0" class="flex items-center justify-center w-full gap-2 px-6 py-3 mb-3 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
+                  Proceed to Checkout
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </a>
+
+                <a href="buyer-products.html" class="flex items-center justify-center w-full gap-2 px-6 py-3 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700 transition-colors">
+                  Continue Shopping
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ===== Multi-Store Selector Modal ===== -->
+      <div x-show="showMultiStoreModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/50" @click.self="showMultiStoreModal = false">
+        <div class="w-full max-w-4xl max-h-[90vh] overflow-hidden bg-white rounded-2xl dark:bg-gray-800 shadow-2xl" @click.stop>
+          <!-- Modal Header -->
+          <div class="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+            <div>
+              <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Select Delivery Stores</h2>
+              <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                <span x-show="currentMultiStoreItem" x-text="currentMultiStoreItem?.name"></span>
+              </p>
+            </div>
+            <button @click="showMultiStoreModal = false" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Modal Body -->
+          <div class="p-6 overflow-y-auto max-h-[60vh]">
+            <!-- Bulk Actions -->
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-gray-200 dark:border-gray-700">
+              <div class="flex items-center gap-4">
+                <button @click="selectAllStores()" class="px-4 py-2 text-sm font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 dark:text-blue-400 dark:border-blue-400 dark:hover:bg-blue-900/20">
+                  Select All
+                </button>
+                <button @click="deselectAllStores()" class="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 dark:text-gray-400 dark:border-gray-600 dark:hover:bg-gray-700">
+                  Deselect All
+                </button>
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-400">
+                <span class="font-semibold text-gray-900 dark:text-white" x-text="selectedStoreCount"></span> stores selected
+              </p>
+            </div>
+
+            <!-- Store List -->
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <template x-for="store in availableStores" :key="store.id">
+                <div class="p-4 border-2 rounded-lg transition-all" :class="selectedStores[store.id] ? 'border-blue-600 bg-blue-50 dark:border-blue-400 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700'">
+                  <div class="flex items-start gap-3">
+                    <input type="checkbox" :checked="selectedStores[store.id]" @change="toggleStore(store.id)" class="w-5 h-5 mt-0.5 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
+                    <div class="flex-1 min-w-0">
+                      <p class="font-medium text-gray-900 dark:text-white truncate" x-text="store.name"></p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        <span x-text="store.id"></span> • <span x-text="store.region"></span>
+                      </p>
+                      <div x-show="selectedStores[store.id]" class="flex items-center gap-2 mt-2">
+                        <label class="text-sm text-gray-600 dark:text-gray-400">Qty:</label>
+                        <input
+                          type="number"
+                          x-model.number="storeQuantities[store.id]"
+                          min="1"
+                          class="w-20 px-3 py-2 text-sm border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-2 focus:ring-blue-500"
+                          @click.stop
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </div>
+
+            <!-- Selection Summary -->
+            <div x-show="selectedStoreCount > 0" class="p-4 mt-4 border-l-4 border-green-500 rounded-lg bg-green-50 dark:bg-green-900/20">
+              <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 mt-0.5 text-green-600 dark:text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div>
+                  <p class="text-sm font-medium text-green-800 dark:text-green-300">Multi-Store Order Summary</p>
+                  <p class="mt-1 text-sm text-green-700 dark:text-green-400">
+                    This will create <strong x-text="selectedStoreCount"></strong> order lines with a total of <strong x-text="totalMultiStoreItems"></strong> items
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal Footer -->
+          <div class="flex items-center justify-between p-6 border-t border-gray-200 dark:border-gray-700">
+            <button @click="showMultiStoreModal = false" class="px-6 py-3 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+              Cancel
+            </button>
+            <button @click="applyMultiStoreSelection()" class="flex items-center gap-2 px-6 py-3 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+              </svg>
+              Apply Multi-Store Delivery
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Footer ===== -->
+      <footer class="py-6 mt-8 bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+        <div class="px-4 mx-auto max-w-screen-2xl sm:px-6 lg:px-8">
+          <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+              © 2025 CCS McLays. All rights reserved.
+            </p>
+            <div class="flex items-center gap-6 text-sm">
+              <a href="#" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">Help & Support</a>
+              <a href="#" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">Terms & Conditions</a>
+              <a href="#" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">Privacy Policy</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <!-- ===== Page Container End ===== -->
+  </body>
+</html>

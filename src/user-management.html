@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>User Management | CCS McLays DataHub</title>
+  </head>
+  <body
+    x-data="{ page: 'userManagement', 'loaded': true, 'darkMode': false, 'stickyMenu': false, 'sidebarToggle': false, 'scrollTop': false }"
+    x-init="
+         darkMode = JSON.parse(localStorage.getItem('darkMode'));
+         $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)))"
+    :class="{'dark bg-gray-900': darkMode === true}"
+  >
+    <!-- ===== Preloader Start ===== -->
+    <include src="./partials/preloader.html"></include>
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Wrapper Start ===== -->
+    <div class="flex h-screen overflow-hidden">
+      <!-- ===== Sidebar Start ===== -->
+      <include src="./partials/sidebar.html"></include>
+      <!-- ===== Sidebar End ===== -->
+
+      <!-- ===== Content Area Start ===== -->
+      <div
+        class="relative flex flex-col flex-1 overflow-x-hidden overflow-y-auto"
+      >
+        <!-- Small Device Overlay Start -->
+        <include src="./partials/overlay.html" />
+        <!-- Small Device Overlay End -->
+
+        <!-- ===== Header Start ===== -->
+        <include src="./partials/header.html" />
+        <!-- ===== Header End ===== -->
+
+        <!-- ===== Main Content Start ===== -->
+        <main>
+          <div class="p-4 mx-auto max-w-screen-2xl md:p-6 2xl:p-10">
+            <!-- User Management Component -->
+            <div
+              x-data="{
+                // State
+                users: [
+                  {
+                    id: 'USR001',
+                    name: 'Sarah Johnson',
+                    email: 'sarah.johnson@hugoboss.com',
+                    customer: 'Hugo Boss',
+                    role: 'Buyer',
+                    costCenters: ['Menswear', 'Accessories'],
+                    maxGrabs: 10,
+                    currentGrabs: 7,
+                    status: 'active',
+                    lastLogin: '2025-01-06 14:23:00',
+                    canApprove: false,
+                    // NEW: Additional fields from Excel
+                    budget: 5000,
+                    budgetUsed: 3200,
+                    budgetPeriod: 'monthly',
+                    maxOrderValue: 1000,
+                    approverUserId: 'USR002',
+                    quicklistRestricted: false,
+                    minOrderValue: 50
+                  },
+                  {
+                    id: 'USR002',
+                    name: 'Michael Chen',
+                    email: 'michael.chen@hugoboss.com',
+                    customer: 'Hugo Boss',
+                    role: 'Manager',
+                    costCenters: ['Menswear', 'Womenswear', 'Accessories'],
+                    maxGrabs: 15,
+                    currentGrabs: 3,
+                    status: 'active',
+                    lastLogin: '2025-01-06 15:45:00',
+                    canApprove: true
+                  },
+                  {
+                    id: 'USR003',
+                    name: 'Emma Wilson',
+                    email: 'emma.wilson@hugoboss.com',
+                    customer: 'Hugo Boss',
+                    role: 'Buyer',
+                    costCenters: ['Womenswear'],
+                    maxGrabs: 10,
+                    currentGrabs: 2,
+                    status: 'active',
+                    lastLogin: '2025-01-05 16:30:00',
+                    canApprove: false
+                  },
+                  {
+                    id: 'USR004',
+                    name: 'James Taylor',
+                    email: 'james.taylor@hugoboss.com',
+                    customer: 'Hugo Boss',
+                    role: 'Buyer',
+                    costCenters: ['Marketing', 'Events'],
+                    maxGrabs: 10,
+                    currentGrabs: 10,
+                    status: 'active',
+                    lastLogin: '2025-01-06 09:15:00',
+                    canApprove: false
+                  },
+                  {
+                    id: 'USR005',
+                    name: 'David Martinez',
+                    email: 'david.martinez@adidas.com',
+                    customer: 'Adidas UK',
+                    role: 'Senior Buyer',
+                    costCenters: ['Footwear', 'Apparel'],
+                    maxGrabs: 20,
+                    currentGrabs: 8,
+                    status: 'active',
+                    lastLogin: '2025-01-06 11:20:00',
+                    canApprove: true
+                  },
+                  {
+                    id: 'USR006',
+                    name: 'Sophie Anderson',
+                    email: 'sophie.anderson@adidas.com',
+                    customer: 'Adidas UK',
+                    role: 'Buyer',
+                    costCenters: ['Accessories'],
+                    maxGrabs: 10,
+                    currentGrabs: 5,
+                    status: 'active',
+                    lastLogin: '2025-01-06 13:00:00',
+                    canApprove: false
+                  },
+                  {
+                    id: 'USR007',
+                    name: 'Robert Brown',
+                    email: 'robert.brown@nike.com',
+                    customer: 'Nike Europe',
+                    role: 'Head of Procurement',
+                    costCenters: ['Performance', 'Lifestyle', 'Equipment'],
+                    maxGrabs: 25,
+                    currentGrabs: 12,
+                    status: 'active',
+                    lastLogin: '2025-01-06 15:50:00',
+                    canApprove: true
+                  },
+                  {
+                    id: 'USR008',
+                    name: 'Lisa Thompson',
+                    email: 'lisa.thompson@nike.com',
+                    customer: 'Nike Europe',
+                    role: 'Buyer',
+                    costCenters: ['Performance'],
+                    maxGrabs: 10,
+                    currentGrabs: 4,
+                    status: 'active',
+                    lastLogin: '2025-01-04 17:30:00',
+                    canApprove: false
+                  },
+                  {
+                    id: 'USR009',
+                    name: 'Tom Harrison',
+                    email: 'tom.harrison@hugoboss.com',
+                    customer: 'Hugo Boss',
+                    role: 'Buyer',
+                    costCenters: ['Footwear'],
+                    maxGrabs: 10,
+                    currentGrabs: 0,
+                    status: 'inactive',
+                    lastLogin: '2024-12-15 10:00:00',
+                    canApprove: false
+                  }
+                ],
+
+                // Available cost centers by customer
+                costCentersByCustomer: {
+                  'Hugo Boss': ['Menswear', 'Womenswear', 'Accessories', 'Footwear', 'Marketing', 'Events', 'Corporate Gifts', 'Retail Operations', 'Store Supplies', 'Training Materials'],
+                  'Adidas UK': ['Footwear', 'Apparel', 'Accessories'],
+                  'Nike Europe': ['Performance', 'Lifestyle', 'Equipment']
+                },
+
+                // Filters
+                searchQuery: '',
+                filterCustomer: 'all',
+                filterRole: 'all',
+                filterStatus: 'all',
+
+                // Modals
+                addUserModal: false,
+                editUserModal: false,
+                bulkImportModal: false,
+
+                // Forms
+                newUser: {
+                  name: '',
+                  email: '',
+                  customer: 'Hugo Boss',
+                  role: 'Buyer',
+                  costCenters: [],
+                  maxGrabs: 10,
+                  canApprove: false,
+                  status: 'active'
+                },
+                editingUser: null,
+
+                // Bulk import
+                csvFile: null,
+                csvFileName: '',
+                importing: false,
+
+                // Success message
+                successMessage: '',
+
+                // Computed: Filtered users
+                get filteredUsers() {
+                  return this.users.filter(user => {
+                    if (this.filterCustomer !== 'all' && user.customer !== this.filterCustomer) return false;
+                    if (this.filterRole !== 'all' && user.role !== this.filterRole) return false;
+                    if (this.filterStatus !== 'all' && user.status !== this.filterStatus) return false;
+                    if (this.searchQuery) {
+                      const query = this.searchQuery.toLowerCase();
+                      return user.name.toLowerCase().includes(query) ||
+                             user.email.toLowerCase().includes(query) ||
+                             user.id.toLowerCase().includes(query);
+                    }
+                    return true;
+                  });
+                },
+
+                // Computed: Available cost centers for selected customer
+                get availableCostCenters() {
+                  const customer = this.editUserModal ? this.editingUser.customer : this.newUser.customer;
+                  return this.costCentersByCustomer[customer] || [];
+                },
+
+                // Methods
+                openAddUser() {
+                  this.newUser = {
+                    name: '',
+                    email: '',
+                    customer: 'Hugo Boss',
+                    role: 'Buyer',
+                    costCenters: [],
+                    maxGrabs: 10,
+                    canApprove: false,
+                    status: 'active'
+                  };
+                  this.addUserModal = true;
+                },
+
+                addUser() {
+                  if (!this.newUser.name || !this.newUser.email) {
+                    alert('Name and email are required');
+                    return;
+                  }
+                  if (this.newUser.costCenters.length === 0) {
+                    alert('Please assign at least one cost center');
+                    return;
+                  }
+
+                  const newId = 'USR' + String(this.users.length + 1).padStart(3, '0');
+                  this.users.push({
+                    id: newId,
+                    name: this.newUser.name,
+                    email: this.newUser.email,
+                    customer: this.newUser.customer,
+                    role: this.newUser.role,
+                    costCenters: [...this.newUser.costCenters],
+                    maxGrabs: this.newUser.maxGrabs,
+                    currentGrabs: 0,
+                    status: this.newUser.status,
+                    lastLogin: 'Never',
+                    canApprove: this.newUser.canApprove
+                  });
+
+                  this.addUserModal = false;
+                  this.showSuccess('User added successfully');
+                },
+
+                openEditUser(user) {
+                  this.editingUser = JSON.parse(JSON.stringify(user));
+                  this.editUserModal = true;
+                },
+
+                saveUser() {
+                  if (!this.editingUser.name || !this.editingUser.email) {
+                    alert('Name and email are required');
+                    return;
+                  }
+                  if (this.editingUser.costCenters.length === 0) {
+                    alert('Please assign at least one cost center');
+                    return;
+                  }
+
+                  const index = this.users.findIndex(u => u.id === this.editingUser.id);
+                  if (index > -1) {
+                    this.users[index] = this.editingUser;
+                  }
+
+                  this.editUserModal = false;
+                  this.showSuccess('User updated successfully');
+                },
+
+                toggleUserStatus(user) {
+                  user.status = user.status === 'active' ? 'inactive' : 'active';
+                  this.showSuccess('User status updated');
+                },
+
+                toggleCostCenter(costCenter) {
+                  const user = this.editUserModal ? this.editingUser : this.newUser;
+                  const index = user.costCenters.indexOf(costCenter);
+                  if (index > -1) {
+                    user.costCenters.splice(index, 1);
+                  } else {
+                    user.costCenters.push(costCenter);
+                  }
+                },
+
+                isCostCenterSelected(costCenter) {
+                  const user = this.editUserModal ? this.editingUser : this.newUser;
+                  return user.costCenters.includes(costCenter);
+                },
+
+                handleFileSelect(event) {
+                  const file = event.target.files[0];
+                  if (file) {
+                    this.csvFile = file;
+                    this.csvFileName = file.name;
+                  }
+                },
+
+                importUsers() {
+                  if (!this.csvFile) {
+                    alert('Please select a CSV file');
+                    return;
+                  }
+
+                  this.importing = true;
+                  setTimeout(() => {
+                    // Simulate import of 3 users
+                    const importedUsers = [
+                      {
+                        id: 'USR' + String(this.users.length + 1).padStart(3, '0'),
+                        name: 'Alice Cooper',
+                        email: 'alice.cooper@hugoboss.com',
+                        customer: 'Hugo Boss',
+                        role: 'Buyer',
+                        costCenters: ['Menswear'],
+                        maxGrabs: 10,
+                        currentGrabs: 0,
+                        status: 'active',
+                        lastLogin: 'Never',
+                        canApprove: false
+                      },
+                      {
+                        id: 'USR' + String(this.users.length + 2).padStart(3, '0'),
+                        name: 'Bob Miller',
+                        email: 'bob.miller@hugoboss.com',
+                        customer: 'Hugo Boss',
+                        role: 'Buyer',
+                        costCenters: ['Womenswear'],
+                        maxGrabs: 10,
+                        currentGrabs: 0,
+                        status: 'active',
+                        lastLogin: 'Never',
+                        canApprove: false
+                      },
+                      {
+                        id: 'USR' + String(this.users.length + 3).padStart(3, '0'),
+                        name: 'Carol Davis',
+                        email: 'carol.davis@hugoboss.com',
+                        customer: 'Hugo Boss',
+                        role: 'Manager',
+                        costCenters: ['Marketing', 'Events'],
+                        maxGrabs: 15,
+                        currentGrabs: 0,
+                        status: 'active',
+                        lastLogin: 'Never',
+                        canApprove: true
+                      }
+                    ];
+
+                    this.users.push(...importedUsers);
+                    this.importing = false;
+                    this.bulkImportModal = false;
+                    this.csvFile = null;
+                    this.csvFileName = '';
+                    this.showSuccess('3 users imported successfully');
+                  }, 2000);
+                },
+
+                showSuccess(message) {
+                  this.successMessage = message;
+                  setTimeout(() => { this.successMessage = ''; }, 3000);
+                },
+
+                formatDate(dateStr) {
+                  if (dateStr === 'Never') return 'Never';
+                  const date = new Date(dateStr);
+                  const now = new Date();
+                  const diffMs = now - date;
+                  const diffMins = Math.floor(diffMs / 60000);
+                  const diffHours = Math.floor(diffMs / 3600000);
+                  const diffDays = Math.floor(diffMs / 86400000);
+
+                  if (diffMins < 60) return diffMins + 'm ago';
+                  if (diffHours < 24) return diffHours + 'h ago';
+                  return diffDays + 'd ago';
+                }
+              }"
+            >
+              <!-- Header -->
+              <div class="mb-6">
+                <h2 class="mb-2 text-2xl font-bold text-gray-900 dark:text-white">
+                  User Management
+                </h2>
+                <p class="text-sm text-gray-600 dark:text-gray-400">
+                  Manage users, assign cost centers, and configure permissions
+                </p>
+              </div>
+
+              <!-- Success Message -->
+              <template x-if="successMessage">
+                <div class="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2 text-green-800 dark:bg-green-900/20 dark:border-green-800 dark:text-green-400">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                  </svg>
+                  <span x-text="successMessage"></span>
+                </div>
+              </template>
+
+              <!-- Actions Bar -->
+              <div class="mb-6 flex flex-wrap items-center gap-4 justify-between">
+                <div class="flex flex-wrap items-center gap-4">
+                  <!-- Search -->
+                  <div class="relative">
+                    <input
+                      type="text"
+                      x-model="searchQuery"
+                      placeholder="Search users..."
+                      class="py-2 pl-10 pr-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+                    />
+                    <svg class="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                  </div>
+
+                  <!-- Filter by Customer -->
+                  <select
+                    x-model="filterCustomer"
+                    class="py-2 px-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+                  >
+                    <option value="all">All Customers</option>
+                    <option value="Hugo Boss">Hugo Boss</option>
+                    <option value="Adidas UK">Adidas UK</option>
+                    <option value="Nike Europe">Nike Europe</option>
+                  </select>
+
+                  <!-- Filter by Role -->
+                  <select
+                    x-model="filterRole"
+                    class="py-2 px-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+                  >
+                    <option value="all">All Roles</option>
+                    <option value="Buyer">Buyer</option>
+                    <option value="Manager">Manager</option>
+                    <option value="Senior Buyer">Senior Buyer</option>
+                    <option value="Head of Procurement">Head of Procurement</option>
+                  </select>
+
+                  <!-- Filter by Status -->
+                  <select
+                    x-model="filterStatus"
+                    class="py-2 px-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+                  >
+                    <option value="all">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                </div>
+
+                <div class="flex gap-3">
+                  <button
+                    @click="bulkImportModal = true"
+                    class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
+                  >
+                    Import CSV
+                  </button>
+                  <button
+                    @click="openAddUser()"
+                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors"
+                  >
+                    + Add User
+                  </button>
+                </div>
+              </div>
+
+              <!-- Users Table -->
+              <div class="bg-white rounded-lg shadow dark:bg-gray-800 overflow-hidden">
+                <div class="overflow-x-auto">
+                  <table class="w-full">
+                    <thead class="bg-gray-50 dark:bg-gray-700">
+                      <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">User</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Customer</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Role</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Cost Centers</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Grabs</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Last Login</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700">
+                      <template x-for="user in filteredUsers" :key="user.id">
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                          <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-semibold">
+                                <span x-text="user.name.split(' ').map(n => n[0]).join('')"></span>
+                              </div>
+                              <div>
+                                <div class="font-medium text-gray-900 dark:text-white" x-text="user.name"></div>
+                                <div class="text-sm text-gray-500 dark:text-gray-400" x-text="user.email"></div>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="px-6 py-4 text-sm text-gray-900 dark:text-white" x-text="user.customer"></td>
+                          <td class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                              <span class="text-sm text-gray-900 dark:text-white" x-text="user.role"></span>
+                              <template x-if="user.canApprove">
+                                <span class="px-2 py-0.5 bg-purple-100 text-purple-800 text-xs rounded-full dark:bg-purple-900/30 dark:text-purple-400">
+                                  Approver
+                                </span>
+                              </template>
+                            </div>
+                          </td>
+                          <td class="px-6 py-4">
+                            <div class="flex flex-wrap gap-1">
+                              <template x-for="cc in user.costCenters" :key="cc">
+                                <span class="px-2 py-0.5 bg-blue-100 text-blue-800 text-xs rounded dark:bg-blue-900/30 dark:text-blue-400" x-text="cc"></span>
+                              </template>
+                            </div>
+                          </td>
+                          <td class="px-6 py-4">
+                            <div class="text-sm">
+                              <span x-text="user.currentGrabs"></span>/<span x-text="user.maxGrabs"></span>
+                              <div class="w-20 bg-gray-200 rounded-full h-1.5 mt-1 dark:bg-gray-700">
+                                <div
+                                  class="h-1.5 rounded-full"
+                                  :class="user.currentGrabs >= user.maxGrabs ? 'bg-red-600' : 'bg-green-600'"
+                                  :style="`width: ${Math.min((user.currentGrabs / user.maxGrabs) * 100, 100)}%`"
+                                ></div>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400" x-text="formatDate(user.lastLogin)"></td>
+                          <td class="px-6 py-4">
+                            <button
+                              @click="toggleUserStatus(user)"
+                              class="px-3 py-1 text-xs font-medium rounded-full transition-colors"
+                              :class="user.status === 'active' ? 'bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-400'"
+                              x-text="user.status === 'active' ? 'Active' : 'Inactive'"
+                            ></button>
+                          </td>
+                          <td class="px-6 py-4 text-right">
+                            <button
+                              @click="openEditUser(user)"
+                              class="px-3 py-1 text-sm text-blue-600 hover:bg-blue-50 rounded dark:text-blue-400 dark:hover:bg-blue-900/30"
+                            >
+                              Edit
+                            </button>
+                          </td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Empty state -->
+                <template x-if="filteredUsers.length === 0">
+                  <div class="px-6 py-12 text-center">
+                    <svg class="mx-auto w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">No users found</p>
+                  </div>
+                </template>
+              </div>
+
+              <!-- Add User Modal -->
+              <template x-if="addUserModal">
+                <div class="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black bg-opacity-50">
+                  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                      <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Add New User</h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                      <div class="grid grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Full Name *</label>
+                          <input
+                            type="text"
+                            x-model="newUser.name"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            placeholder="John Doe"
+                          />
+                        </div>
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email *</label>
+                          <input
+                            type="email"
+                            x-model="newUser.email"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            placeholder="john.doe@company.com"
+                          />
+                        </div>
+                      </div>
+
+                      <div class="grid grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Customer *</label>
+                          <select
+                            x-model="newUser.customer"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                          >
+                            <option value="Hugo Boss">Hugo Boss</option>
+                            <option value="Adidas UK">Adidas UK</option>
+                            <option value="Nike Europe">Nike Europe</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Role *</label>
+                          <select
+                            x-model="newUser.role"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                          >
+                            <option value="Buyer">Buyer</option>
+                            <option value="Manager">Manager</option>
+                            <option value="Senior Buyer">Senior Buyer</option>
+                            <option value="Head of Procurement">Head of Procurement</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Cost Centers * (select at least one)</label>
+                        <div class="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto p-3 border border-gray-300 rounded-lg dark:border-gray-600">
+                          <template x-for="cc in availableCostCenters" :key="cc">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                :checked="isCostCenterSelected(cc)"
+                                @change="toggleCostCenter(cc)"
+                                class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                              />
+                              <span class="text-sm text-gray-900 dark:text-white" x-text="cc"></span>
+                            </label>
+                          </template>
+                        </div>
+                      </div>
+
+                      <div class="grid grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Max Grabs per Period</label>
+                          <input
+                            type="number"
+                            x-model="newUser.maxGrabs"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            min="1"
+                          />
+                        </div>
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
+                          <select
+                            x-model="newUser.status"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                          >
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            x-model="newUser.canApprove"
+                            class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          />
+                          <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Can approve orders</span>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="p-6 border-t border-gray-200 dark:border-gray-700 flex justify-end gap-3">
+                      <button
+                        @click="addUserModal = false"
+                        class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        @click="addUser()"
+                        class="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700"
+                      >
+                        Add User
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </template>
+
+              <!-- Edit User Modal -->
+              <template x-if="editUserModal && editingUser">
+                <div class="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black bg-opacity-50">
+                  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                      <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Edit User</h3>
+                      <p class="text-sm text-gray-600 dark:text-gray-400 mt-1" x-text="editingUser.id"></p>
+                    </div>
+                    <div class="p-6 space-y-4">
+                      <div class="grid grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Full Name *</label>
+                          <input
+                            type="text"
+                            x-model="editingUser.name"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                          />
+                        </div>
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email *</label>
+                          <input
+                            type="email"
+                            x-model="editingUser.email"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                          />
+                        </div>
+                      </div>
+
+                      <div class="grid grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Customer *</label>
+                          <select
+                            x-model="editingUser.customer"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                          >
+                            <option value="Hugo Boss">Hugo Boss</option>
+                            <option value="Adidas UK">Adidas UK</option>
+                            <option value="Nike Europe">Nike Europe</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Role *</label>
+                          <select
+                            x-model="editingUser.role"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                          >
+                            <option value="Buyer">Buyer</option>
+                            <option value="Manager">Manager</option>
+                            <option value="Senior Buyer">Senior Buyer</option>
+                            <option value="Head of Procurement">Head of Procurement</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Cost Centers * (select at least one)</label>
+                        <div class="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto p-3 border border-gray-300 rounded-lg dark:border-gray-600">
+                          <template x-for="cc in availableCostCenters" :key="cc">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                :checked="isCostCenterSelected(cc)"
+                                @change="toggleCostCenter(cc)"
+                                class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                              />
+                              <span class="text-sm text-gray-900 dark:text-white" x-text="cc"></span>
+                            </label>
+                          </template>
+                        </div>
+                      </div>
+
+                      <div class="grid grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Max Grabs per Period</label>
+                          <input
+                            type="number"
+                            x-model="editingUser.maxGrabs"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            min="1"
+                          />
+                        </div>
+                        <div>
+                          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Current Grabs</label>
+                          <input
+                            type="number"
+                            x-model="editingUser.currentGrabs"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            min="0"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            x-model="editingUser.canApprove"
+                            class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          />
+                          <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Can approve orders</span>
+                        </label>
+                      </div>
+
+                      <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <div class="text-sm text-gray-600 dark:text-gray-400">
+                          <div>Last Login: <span class="font-medium" x-text="formatDate(editingUser.lastLogin)"></span></div>
+                          <div>Status: <span class="font-medium" x-text="editingUser.status"></span></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="p-6 border-t border-gray-200 dark:border-gray-700 flex justify-end gap-3">
+                      <button
+                        @click="editUserModal = false"
+                        class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        @click="saveUser()"
+                        class="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700"
+                      >
+                        Save Changes
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </template>
+
+              <!-- Bulk Import Modal -->
+              <template x-if="bulkImportModal">
+                <div class="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black bg-opacity-50">
+                  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-lg w-full">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                      <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Import Users from CSV</h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                      <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                          Upload a CSV file with the following columns:
+                        </p>
+                        <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg font-mono text-xs text-gray-700 dark:text-gray-300">
+                          name, email, customer, role, costCenters, maxGrabs, canApprove
+                        </div>
+                      </div>
+
+                      <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          Select CSV File
+                        </label>
+                        <input
+                          type="file"
+                          accept=".csv"
+                          @change="handleFileSelect($event)"
+                          class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+                        />
+                        <template x-if="csvFileName">
+                          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                            Selected: <span class="font-medium" x-text="csvFileName"></span>
+                          </p>
+                        </template>
+                      </div>
+
+                      <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                        <p class="text-sm text-blue-800 dark:text-blue-400">
+                          <strong>Note:</strong> Cost centers should be comma-separated within quotes. Example: "Menswear,Accessories"
+                        </p>
+                      </div>
+                    </div>
+                    <div class="p-6 border-t border-gray-200 dark:border-gray-700 flex justify-end gap-3">
+                      <button
+                        @click="bulkImportModal = false; csvFile = null; csvFileName = ''"
+                        class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600"
+                        :disabled="importing"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        @click="importUsers()"
+                        class="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                        :disabled="importing"
+                      >
+                        <template x-if="importing">
+                          <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                          </svg>
+                        </template>
+                        <span x-text="importing ? 'Importing...' : 'Import Users'"></span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </template>
+
+            </div>
+          </div>
+        </main>
+        <!-- ===== Main Content End ===== -->
+      </div>
+      <!-- ===== Content Area End ===== -->
+    </div>
+    <!-- ===== Page Wrapper End ===== -->
+  </body>
+</html>

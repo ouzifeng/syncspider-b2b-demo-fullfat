@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>My Dashboard | CCS McLays Procurement Portal</title>
+  </head>
+  <body
+    x-data="{
+      page: 'buyerDashboard',
+      'loaded': true,
+      'darkMode': false,
+      'cartCount': 3,
+      'user': {
+        name: 'Sarah Mitchell',
+        email: 'sarah.mitchell@hugoboss.com',
+        company: 'Hugo Boss',
+        role: 'Buyer'
+      },
+      'budgets': [
+        { name: 'Packaging & Bags', used: 10200, total: 12000, color: 'orange' },
+        { name: 'Store Consumables', used: 7820, total: 8500, color: 'green' },
+        { name: 'Cleaning Supplies', used: 3200, total: 5000, color: 'blue' }
+      ],
+      'stats': {
+        ordersThisMonth: 12,
+        pendingApprovals: 2,
+        totalSpent: 21220,
+        budgetRemaining: 4280
+      },
+      'recentOrders': [
+        { id: 'ORD-2025-0342', date: '2025-01-05', items: 8, total: 2847.50, status: 'approved', category: 'Cleaning Supplies' },
+        { id: 'ORD-2025-0341', date: '2025-01-04', items: 12, total: 645.30, status: 'pending', category: 'Store Consumables' },
+        { id: 'ORD-2025-0338', date: '2025-01-02', items: 5, total: 1240.00, status: 'delivered', category: 'Packaging & Bags' },
+        { id: 'ORD-2025-0335', date: '2024-12-28', items: 15, total: 3420.00, status: 'delivered', category: 'Store Consumables' }
+      ],
+      getBudgetPercent(used, total) {
+        return Math.round((used / total) * 100);
+      },
+      getBudgetColor(used, total) {
+        const percent = (used / total) * 100;
+        if (percent >= 95) return 'bg-red-600';
+        if (percent >= 85) return 'bg-orange-600';
+        return 'bg-green-600';
+      },
+      getStatusColor(status) {
+        if (status === 'delivered') return 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400';
+        if (status === 'approved') return 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400';
+        if (status === 'pending') return 'bg-orange-50 text-orange-700 dark:bg-orange-900/20 dark:text-orange-400';
+        return 'bg-gray-50 text-gray-700 dark:bg-gray-900/20 dark:text-gray-400';
+      },
+      formatCurrency(amount) {
+        return '£' + amount.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+    }"
+    x-init="
+         darkMode = JSON.parse(localStorage.getItem('darkMode'));
+         $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)))"
+    :class="{'dark bg-gray-900': darkMode === true}"
+  >
+    <!-- ===== Preloader Start ===== -->
+    <include src="./partials/preloader.html"></include>
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Container ===== -->
+    <div class="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- ===== Top Navigation Bar ===== -->
+      <header class="sticky top-0 z-50 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm">
+        <div class="px-4 mx-auto max-w-screen-2xl sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between h-16">
+            <!-- Left: Logo & Nav -->
+            <div class="flex items-center gap-8">
+              <!-- Logo -->
+              <a href="buyer-dashboard.html" class="flex items-center gap-3">
+                <img
+                  src="./images/CCS_McLays_Horizontal_Scalable_Vector_Graphics_File_1_1.png"
+                  alt="CCS McLays"
+                  class="h-8"
+                />
+              </a>
+
+              <!-- Main Navigation -->
+              <nav class="hidden md:flex items-center gap-6">
+                <a href="buyer-dashboard.html" class="text-sm font-medium text-blue-600 dark:text-blue-400">
+                  Home
+                </a>
+                <a href="buyer-products.html" class="text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400 transition-colors">
+                  Products
+                </a>
+                <a href="buyer-orders.html" class="text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400 transition-colors">
+                  My Orders
+                </a>
+                <a href="buyer-budget.html" class="text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400 transition-colors">
+                  Budget
+                </a>
+              </nav>
+            </div>
+
+            <!-- Right: Search, Cart, User -->
+            <div class="flex items-center gap-4">
+              <!-- Search -->
+              <div class="hidden lg:block">
+                <div class="relative">
+                  <input
+                    type="search"
+                    placeholder="Search products..."
+                    class="w-64 h-10 pl-10 pr-4 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400"
+                  />
+                  <svg class="absolute w-5 h-5 text-gray-400 left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Cart -->
+              <a href="buyer-cart.html" class="relative p-2 text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span x-show="cartCount > 0" class="absolute top-0 right-0 flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-600 rounded-full" x-text="cartCount"></span>
+              </a>
+
+              <!-- User Profile Dropdown -->
+              <div x-data="{ open: false }" @click.away="open = false" class="relative">
+                <button @click="open = !open" class="flex items-center gap-2 p-2 text-gray-700 hover:text-blue-600 dark:text-gray-300 dark:hover:text-blue-400 transition-colors">
+                  <div class="flex items-center justify-center w-8 h-8 text-sm font-semibold text-white bg-blue-600 rounded-full">
+                    <span x-text="user.name.split(' ').map(n => n[0]).join('')"></span>
+                  </div>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                <!-- Dropdown Menu -->
+                <div
+                  x-show="open"
+                  x-transition
+                  class="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl"
+                >
+                  <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+                    <p class="text-sm font-semibold text-gray-900 dark:text-white" x-text="user.name"></p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400" x-text="user.email"></p>
+                    <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">
+                      <span x-text="user.company"></span> • <span x-text="user.role"></span>
+                    </p>
+                  </div>
+                  <div class="p-2">
+                    <a href="#" class="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 rounded-lg hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      </svg>
+                      My Account
+                    </a>
+                    <a href="#" class="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 rounded-lg hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                      Settings
+                    </a>
+                  </div>
+                  <div class="p-2 border-t border-gray-200 dark:border-gray-700">
+                    <a href="b2b-login.html" class="flex items-center gap-3 px-3 py-2 text-sm text-red-600 rounded-lg hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                      </svg>
+                      Sign Out
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ===== Main Content ===== -->
+      <main class="flex-1 py-8">
+        <div class="px-4 mx-auto max-w-screen-2xl sm:px-6 lg:px-8">
+        <!-- Welcome Section -->
+        <div class="mb-8">
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            Welcome back, <span x-text="user.name.split(' ')[0]"></span>! 👋
+          </h1>
+          <p class="mt-2 text-gray-600 dark:text-gray-400">
+            Here's what's happening with your orders and budgets today.
+          </p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 gap-6 mb-8 sm:grid-cols-2 lg:grid-cols-4">
+          <!-- Card 1: Orders This Month -->
+          <div class="p-6 bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center justify-center w-12 h-12 bg-blue-50 rounded-xl dark:bg-blue-900/20">
+                <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                </svg>
+              </div>
+            </div>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Orders This Month</p>
+            <p class="mt-2 text-3xl font-bold text-gray-900 dark:text-white" x-text="stats.ordersThisMonth"></p>
+          </div>
+
+          <!-- Card 2: Pending Approvals -->
+          <div class="p-6 bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center justify-center w-12 h-12 bg-orange-50 rounded-xl dark:bg-orange-900/20">
+                <svg class="w-6 h-6 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Pending Approvals</p>
+            <p class="mt-2 text-3xl font-bold text-gray-900 dark:text-white" x-text="stats.pendingApprovals"></p>
+          </div>
+
+          <!-- Card 3: Total Spent -->
+          <div class="p-6 bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center justify-center w-12 h-12 bg-green-50 rounded-xl dark:bg-green-900/20">
+                <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Total Spent</p>
+            <p class="mt-2 text-3xl font-bold text-gray-900 dark:text-white" x-text="formatCurrency(stats.totalSpent)"></p>
+          </div>
+
+          <!-- Card 4: Budget Remaining -->
+          <div class="p-6 bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center justify-center w-12 h-12 bg-purple-50 rounded-xl dark:bg-purple-900/20">
+                <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+              </div>
+            </div>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Budget Remaining</p>
+            <p class="mt-2 text-3xl font-bold text-gray-900 dark:text-white" x-text="formatCurrency(stats.budgetRemaining)"></p>
+          </div>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          <!-- Left Column: Recent Orders -->
+          <div class="lg:col-span-2">
+            <div class="bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700">
+              <div class="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+                <div>
+                  <h2 class="text-xl font-bold text-gray-900 dark:text-white">Recent Orders</h2>
+                  <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Your latest order activity</p>
+                </div>
+                <a href="buyer-orders.html" class="text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
+                  View All →
+                </a>
+              </div>
+
+              <div class="p-6">
+                <div class="space-y-4">
+                  <template x-for="order in recentOrders" :key="order.id">
+                    <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 transition-colors">
+                      <div class="flex-1">
+                        <div class="flex items-center gap-3 mb-2">
+                          <p class="font-semibold text-gray-900 dark:text-white" x-text="order.id"></p>
+                          <span
+                            class="px-2 py-1 text-xs font-medium rounded-full capitalize"
+                            :class="getStatusColor(order.status)"
+                            x-text="order.status"
+                          ></span>
+                        </div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          <span x-text="order.items"></span> items • <span x-text="order.category"></span>
+                        </p>
+                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500" x-text="order.date"></p>
+                      </div>
+                      <div class="text-right">
+                        <p class="text-lg font-bold text-gray-900 dark:text-white" x-text="formatCurrency(order.total)"></p>
+                        <button class="mt-2 text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
+                          Reorder
+                        </button>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Budget Overview -->
+          <div class="lg:col-span-1">
+            <div class="bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700">
+              <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white">Budget Overview</h2>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Cost center usage</p>
+              </div>
+
+              <div class="p-6 space-y-6">
+                <template x-for="budget in budgets" :key="budget.name">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <p class="text-sm font-medium text-gray-700 dark:text-gray-300" x-text="budget.name"></p>
+                      <p class="text-sm font-semibold text-gray-900 dark:text-white">
+                        <span x-text="getBudgetPercent(budget.used, budget.total)"></span>%
+                      </p>
+                    </div>
+                    <div class="w-full h-2 bg-gray-200 rounded-full dark:bg-gray-700">
+                      <div
+                        class="h-2 rounded-full transition-all"
+                        :class="getBudgetColor(budget.used, budget.total)"
+                        :style="'width: ' + Math.min(getBudgetPercent(budget.used, budget.total), 100) + '%'"
+                      ></div>
+                    </div>
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                      <span x-text="formatCurrency(budget.used)"></span> / <span x-text="formatCurrency(budget.total)"></span>
+                    </p>
+                  </div>
+                </template>
+
+                <a
+                  href="buyer-budget.html"
+                  class="flex items-center justify-center w-full gap-2 px-4 py-3 text-sm font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50 dark:text-blue-400 dark:border-blue-400 dark:hover:bg-blue-900/20 transition-colors"
+                >
+                  View Detailed Budget
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="mt-6 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200 dark:border-blue-800 rounded-2xl p-6">
+              <h3 class="mb-4 text-lg font-bold text-gray-900 dark:text-white">Quick Actions</h3>
+              <div class="space-y-3">
+                <a
+                  href="buyer-products.html"
+                  class="flex items-center justify-between w-full px-4 py-3 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg"
+                >
+                  Browse Products
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </a>
+                <button
+                  class="flex items-center justify-between w-full px-4 py-3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-700 transition-colors"
+                >
+                  Reorder Favorites
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+                <a
+                  href="buyer-orders.html"
+                  class="flex items-center justify-between w-full px-4 py-3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-700 transition-colors"
+                >
+                  View Pending Orders
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </main>
+
+      <!-- ===== Footer ===== -->
+      <footer class="py-6 mt-8 bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+        <div class="px-4 mx-auto max-w-screen-2xl sm:px-6 lg:px-8">
+          <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+              © 2025 CCS McLays. All rights reserved.
+            </p>
+            <div class="flex items-center gap-6 text-sm">
+              <a href="#" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">
+                Help & Support
+              </a>
+              <a href="#" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">
+                Terms & Conditions
+              </a>
+              <a href="#" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">
+                Privacy Policy
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <!-- ===== Page Container End ===== -->
+  </body>
+</html>

@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>Checkout | CCS McLays Procurement Portal</title>
+  </head>
+  <body
+    x-data="{
+      page: 'buyerCheckout',
+      'loaded': true,
+      'darkMode': false,
+      'cartCount': 3,
+      'user': {
+        name: 'Sarah Mitchell',
+        email: 'sarah.mitchell@hugoboss.com',
+        company: 'Hugo Boss',
+        role: 'Buyer'
+      },
+      'step': 1,
+      'poNumber': '',
+      'orderNotes': '',
+      'cartItems': [
+        { id: 1, name: 'Branded Carrier Bags - Large', sku: 'BAG-CAR-LG', price: 12.50, qty: 10, costCenter: 'Packaging & Bags', address: 'Head Office' },
+        { id: 2, name: 'Till Rolls (Thermal 80mm)', sku: 'TILL-80-TH', price: 8.99, qty: 25, costCenter: 'Store Consumables', address: 'Head Office' },
+        { id: 3, name: 'Blue Roll (2-Ply)', sku: 'BLUE-ROLL-2', price: 18.50, qty: 15, costCenter: 'Cleaning Supplies', address: 'Store - Manchester' }
+      ],
+      'dispatchSchedule': {
+        nextDispatch: 'Wednesday, 22nd January 2025',
+        frequency: '4th Wednesday of each month',
+        cutoffDate: 'Monday, 20th January 2025'
+      },
+      'requiresApproval': true,
+      'approver': 'Jennifer Clarke',
+      get subtotal() {
+        return this.cartItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      },
+      get deliveryAddresses() {
+        const addresses = {};
+        this.cartItems.forEach(item => {
+          if (!addresses[item.address]) {
+            addresses[item.address] = [];
+          }
+          addresses[item.address].push(item);
+        });
+        return addresses;
+      },
+      placeOrder() {
+        alert('Order placed successfully! Order ID: ORD-2025-0345\\n\\nYour order has been sent to ' + this.approver + ' for approval.');
+        window.location.href = 'buyer-orders.html';
+      },
+      formatCurrency(amount) {
+        return '£' + amount.toFixed(2);
+      }
+    }"
+    x-init="
+         darkMode = JSON.parse(localStorage.getItem('darkMode'));
+         $watch('darkMode', value => localStorage.setItem('darkMode', JSON.stringify(value)))"
+    :class="{'dark bg-gray-900': darkMode === true}"
+  >
+    <!-- ===== Preloader Start ===== -->
+    <include src="./partials/preloader.html"></include>
+    <!-- ===== Preloader End ===== -->
+
+    <!-- ===== Page Container ===== -->
+    <div class="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
+      <!-- ===== Top Navigation Bar ===== -->
+      <include src="./partials/buyer-nav.html"></include>
+
+      <!-- ===== Main Content ===== -->
+      <main class="flex-1 py-8">
+        <div class="px-4 mx-auto max-w-screen-2xl sm:px-6 lg:px-8">
+          <!-- Page Header -->
+          <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Checkout</h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">
+              Complete your order
+            </p>
+          </div>
+
+          <!-- Progress Steps -->
+          <div class="flex items-center justify-center mb-8">
+            <div class="flex items-center gap-2">
+              <div :class="step >= 1 ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-400'" class="flex items-center justify-center w-10 h-10 font-semibold rounded-full">1</div>
+              <span :class="step >= 1 ? 'text-blue-600 dark:text-blue-400' : 'text-gray-600 dark:text-gray-400'" class="text-sm font-medium">Delivery</span>
+            </div>
+            <div class="w-16 h-1 mx-2 bg-gray-200 dark:bg-gray-700"></div>
+            <div class="flex items-center gap-2">
+              <div :class="step >= 2 ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-400'" class="flex items-center justify-center w-10 h-10 font-semibold rounded-full">2</div>
+              <span :class="step >= 2 ? 'text-blue-600 dark:text-blue-400' : 'text-gray-600 dark:text-gray-400'" class="text-sm font-medium">Dispatch</span>
+            </div>
+            <div class="w-16 h-1 mx-2 bg-gray-200 dark:bg-gray-700"></div>
+            <div class="flex items-center gap-2">
+              <div :class="step >= 3 ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-400'" class="flex items-center justify-center w-10 h-10 font-semibold rounded-full">3</div>
+              <span :class="step >= 3 ? 'text-blue-600 dark:text-blue-400' : 'text-gray-600 dark:text-gray-400'" class="text-sm font-medium">Review</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+            <!-- Main Content -->
+            <div class="lg:col-span-2 space-y-6">
+              <!-- Step 1: Delivery Addresses -->
+              <div x-show="step === 1" class="p-6 bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700">
+                <h2 class="mb-6 text-xl font-bold text-gray-900 dark:text-white">Delivery Addresses</h2>
+                <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">
+                  Your order will be split across <span x-text="Object.keys(deliveryAddresses).length"></span> location(s)
+                </p>
+
+                <div class="space-y-4">
+                  <template x-for="(items, address) in deliveryAddresses" :key="address">
+                    <div class="p-4 border border-gray-200 rounded-lg dark:border-gray-700">
+                      <h3 class="mb-3 font-semibold text-gray-900 dark:text-white" x-text="address"></h3>
+                      <div class="space-y-2">
+                        <template x-for="item in items" :key="item.id">
+                          <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-700 dark:text-gray-300" x-text="item.name"></span>
+                            <span class="text-gray-500 dark:text-gray-400">Qty: <span x-text="item.qty"></span></span>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+
+                <button @click="step = 2" class="flex items-center justify-center w-full gap-2 px-6 py-3 mt-6 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">
+                  Continue to Dispatch Schedule
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Step 2: Dispatch Schedule -->
+              <div x-show="step === 2" class="p-6 bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700">
+                <h2 class="mb-6 text-xl font-bold text-gray-900 dark:text-white">Dispatch Schedule</h2>
+
+                <div class="p-4 mb-6 border-l-4 border-blue-500 rounded-lg bg-blue-50 dark:bg-blue-900/20">
+                  <div class="flex items-start gap-3">
+                    <svg class="w-5 h-5 mt-0.5 text-blue-600 dark:text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <div>
+                      <p class="text-sm font-medium text-blue-800 dark:text-blue-300">Your Dispatch Schedule</p>
+                      <p class="mt-1 text-xs text-blue-700 dark:text-blue-400">
+                        Orders are dispatched on the <strong x-text="dispatchSchedule.frequency"></strong>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="p-6 mb-6 border border-gray-200 rounded-lg dark:border-gray-700">
+                  <div class="flex items-center gap-4 mb-4">
+                    <div class="flex items-center justify-center w-12 h-12 bg-green-50 rounded-full dark:bg-green-900/20">
+                      <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p class="text-sm text-gray-600 dark:text-gray-400">Next Dispatch Date</p>
+                      <p class="text-xl font-bold text-gray-900 dark:text-white" x-text="dispatchSchedule.nextDispatch"></p>
+                    </div>
+                  </div>
+                  <p class="text-sm text-gray-600 dark:text-gray-400">
+                    Order cutoff: <span class="font-semibold text-gray-900 dark:text-white" x-text="dispatchSchedule.cutoffDate"></span>
+                  </p>
+                </div>
+
+                <!-- PO Number -->
+                <div class="mb-6">
+                  <label class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Purchase Order Number <span class="text-red-600">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    x-model="poNumber"
+                    placeholder="Enter PO number"
+                    class="w-full px-4 py-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  />
+                </div>
+
+                <!-- Order Notes -->
+                <div class="mb-6">
+                  <label class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Order Notes (Optional)</label>
+                  <textarea
+                    x-model="orderNotes"
+                    rows="3"
+                    placeholder="Add any special instructions..."
+                    class="w-full px-4 py-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  ></textarea>
+                </div>
+
+                <div class="flex gap-3">
+                  <button @click="step = 1" class="flex items-center justify-center flex-1 gap-2 px-6 py-3 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    Back
+                  </button>
+                  <button @click="step = 3" :disabled="!poNumber" class="flex items-center justify-center flex-1 gap-2 px-6 py-3 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Review Order
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Step 3: Review & Place Order -->
+              <div x-show="step === 3" class="p-6 bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700">
+                <h2 class="mb-6 text-xl font-bold text-gray-900 dark:text-white">Review Your Order</h2>
+
+                <!-- Approval Notice -->
+                <div x-show="requiresApproval" class="p-4 mb-6 border-l-4 border-orange-500 rounded-lg bg-orange-50 dark:bg-orange-900/20">
+                  <div class="flex items-start gap-3">
+                    <svg class="w-5 h-5 mt-0.5 text-orange-600 dark:text-orange-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <div>
+                      <p class="text-sm font-medium text-orange-800 dark:text-orange-300">Approval Required</p>
+                      <p class="mt-1 text-xs text-orange-700 dark:text-orange-400">
+                        This order will be sent to <strong x-text="approver"></strong> for approval due to budget limits
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Order Items -->
+                <div class="mb-6">
+                  <h3 class="mb-3 font-semibold text-gray-900 dark:text-white">Order Items</h3>
+                  <div class="space-y-2">
+                    <template x-for="item in cartItems" :key="item.id">
+                      <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg dark:bg-gray-900">
+                        <div class="flex-1">
+                          <p class="text-sm font-medium text-gray-900 dark:text-white" x-text="item.name"></p>
+                          <p class="text-xs text-gray-500 dark:text-gray-400">
+                            Qty: <span x-text="item.qty"></span> • <span x-text="item.costCenter"></span> • <span x-text="item.address"></span>
+                          </p>
+                        </div>
+                        <p class="text-sm font-semibold text-gray-900 dark:text-white" x-text="formatCurrency(item.price * item.qty)"></p>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+
+                <!-- Order Details -->
+                <div class="p-4 mb-6 bg-gray-50 rounded-lg dark:bg-gray-900">
+                  <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">PO Number:</span>
+                      <span class="font-medium text-gray-900 dark:text-white" x-text="poNumber"></span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Dispatch Date:</span>
+                      <span class="font-medium text-gray-900 dark:text-white" x-text="dispatchSchedule.nextDispatch"></span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Delivery Locations:</span>
+                      <span class="font-medium text-gray-900 dark:text-white" x-text="Object.keys(deliveryAddresses).length"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex gap-3">
+                  <button @click="step = 2" class="flex items-center justify-center flex-1 gap-2 px-6 py-3 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    Back
+                  </button>
+                  <button @click="placeOrder()" class="flex items-center justify-center flex-1 gap-2 px-6 py-3 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Place Order
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Order Summary Sidebar -->
+            <div class="lg:col-span-1">
+              <div class="p-6 bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700 sticky top-24">
+                <h2 class="mb-4 text-xl font-bold text-gray-900 dark:text-white">Order Summary</h2>
+
+                <div class="pb-4 mb-4 border-b border-gray-200 dark:border-gray-700">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm text-gray-600 dark:text-gray-400">Subtotal</span>
+                    <span class="text-sm font-semibold text-gray-900 dark:text-white" x-text="formatCurrency(subtotal)"></span>
+                  </div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm text-gray-600 dark:text-gray-400">Delivery</span>
+                    <span class="text-sm font-semibold text-green-600 dark:text-green-400">FREE</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between mb-6">
+                  <span class="text-lg font-semibold text-gray-900 dark:text-white">Total</span>
+                  <span class="text-2xl font-bold text-gray-900 dark:text-white" x-text="formatCurrency(subtotal)"></span>
+                </div>
+
+                <div class="p-4 bg-gray-50 rounded-lg dark:bg-gray-900">
+                  <p class="text-xs text-gray-600 dark:text-gray-400">
+                    By placing this order, you agree to CCS McLays' terms and conditions
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ===== Footer ===== -->
+      <footer class="py-6 mt-8 bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+        <div class="px-4 mx-auto max-w-screen-2xl sm:px-6 lg:px-8">
+          <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+              © 2025 CCS McLays. All rights reserved.
+            </p>
+            <div class="flex items-center gap-6 text-sm">
+              <a href="#" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">Help & Support</a>
+              <a href="#" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">Terms & Conditions</a>
+              <a href="#" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">Privacy Policy</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <!-- ===== Page Container End ===== -->
+  </body>
+</html>
