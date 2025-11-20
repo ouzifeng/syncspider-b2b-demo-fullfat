@@ -2,8 +2,6 @@
 
 A comprehensive B2B e-commerce platform demo showcasing a full-featured procurement system with multi-role access, budget management, and approval workflows.
 
-![CCS McLays B2B Platform](./banner.png)
-
 ## Overview
 
 This demo platform simulates a complete B2B procurement system built for enterprise buyers and suppliers. It includes separate portals for buyers, approvers, and administrators, with features like budget tracking, order approvals, product catalogs, and comprehensive analytics.
