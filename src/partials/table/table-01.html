@@ -6,7 +6,7 @@
   >
     <div>
       <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
-        Recent Orders
+        Top Accounts
       </h3>
     </div>
 
@@ -53,11 +53,12 @@
         Filter
       </button>
 
-      <button
+      <a
+        href="customer-config.html"
         class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-theme-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
       >
-        See all
-      </button>
+        View All
+      </a>
     </div>
   </div>
 
@@ -71,7 +72,7 @@
               <p
                 class="font-medium text-gray-500 text-theme-xs dark:text-gray-400"
               >
-                Order
+                Account
               </p>
             </div>
           </th>
@@ -80,7 +81,7 @@
               <p
                 class="font-medium text-gray-500 text-theme-xs dark:text-gray-400"
               >
-                Buyer
+                Total Orders
               </p>
             </div>
           </th>
@@ -89,7 +90,16 @@
               <p
                 class="font-medium text-gray-500 text-theme-xs dark:text-gray-400"
               >
-                Total Value
+                Total Spend
+              </p>
+            </div>
+          </th>
+          <th class="py-3">
+            <div class="flex items-center">
+              <p
+                class="font-medium text-gray-500 text-theme-xs dark:text-gray-400"
+              >
+                Stores
               </p>
             </div>
           </th>
@@ -111,17 +121,17 @@
           <td class="py-3">
             <div class="flex items-center">
               <div class="flex items-center gap-3">
-                <div class="h-[50px] w-[50px] overflow-hidden rounded-md">
-                  <img src="./images/product/product-01.jpg" alt="Product" />
+                <div class="h-[50px] w-[50px] overflow-hidden rounded-full bg-white border border-gray-200 p-1 flex items-center justify-center">
+                  <img src="https://upload.wikimedia.org/wikipedia/en/thumb/d/d3/Starbucks_Corporation_Logo_2011.svg/1200px-Starbucks_Corporation_Logo_2011.svg.png" alt="Starbucks" class="max-w-full max-h-full object-contain" />
                 </div>
                 <div>
                   <p
                     class="font-medium text-gray-800 text-theme-sm dark:text-white/90"
                   >
-                    Hugo Boss - ORD-2025-0342
+                    Starbucks
                   </p>
                   <span class="text-gray-500 text-theme-xs dark:text-gray-400">
-                    Cleaning Supplies
+                    Coffee & Retail
                   </span>
                 </div>
               </div>
@@ -129,15 +139,22 @@
           </td>
           <td class="py-3">
             <div class="flex items-center">
-              <p class="text-gray-500 text-theme-sm dark:text-gray-400">
-                Sarah Mitchell
+              <p class="text-gray-800 text-theme-sm font-semibold dark:text-white">
+                2,847
+              </p>
+            </div>
+          </td>
+          <td class="py-3">
+            <div class="flex items-center">
+              <p class="text-gray-800 text-theme-sm font-semibold dark:text-white">
+                £1,423,500
               </p>
             </div>
           </td>
           <td class="py-3">
             <div class="flex items-center">
               <p class="text-gray-500 text-theme-sm dark:text-gray-400">
-                £2,847.50
+                156
               </p>
             </div>
           </td>
@@ -146,7 +163,7 @@
               <p
                 class="rounded-full bg-success-50 px-2 py-0.5 text-theme-xs font-medium text-success-600 dark:bg-success-500/15 dark:text-success-500"
               >
-                Approved
+                Active
               </p>
             </div>
           </td>
@@ -156,17 +173,17 @@
           <td class="py-3">
             <div class="flex items-center">
               <div class="flex items-center gap-3">
-                <div class="h-[50px] w-[50px] overflow-hidden rounded-md">
-                  <img src="./images/product/product-02.jpg" alt="Product" />
+                <div class="h-[50px] w-[50px] overflow-hidden rounded-full bg-white border border-gray-200 p-1 flex items-center justify-center">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/JD_Sports_logo.svg/2560px-JD_Sports_logo.svg.png" alt="JD Sports" class="max-w-full max-h-full object-contain" />
                 </div>
                 <div>
                   <p
                     class="font-medium text-gray-800 text-theme-sm dark:text-white/90"
                   >
-                    Adidas UK - ORD-2025-0341
+                    JD Sports
                   </p>
                   <span class="text-gray-500 text-theme-xs dark:text-gray-400">
-                    Store Consumables
+                    Sports Retail
                   </span>
                 </div>
               </div>
@@ -174,24 +191,31 @@
           </td>
           <td class="py-3">
             <div class="flex items-center">
-              <p class="text-gray-500 text-theme-sm dark:text-gray-400">
-                Marcus Webb
+              <p class="text-gray-800 text-theme-sm font-semibold dark:text-white">
+                4,204
+              </p>
+            </div>
+          </td>
+          <td class="py-3">
+            <div class="flex items-center">
+              <p class="text-gray-800 text-theme-sm font-semibold dark:text-white">
+                £2,687,300
               </p>
             </div>
           </td>
           <td class="py-3">
             <div class="flex items-center">
               <p class="text-gray-500 text-theme-sm dark:text-gray-400">
-                £645.30
+                423
               </p>
             </div>
           </td>
           <td class="py-3">
             <div class="flex items-center">
               <p
-                class="rounded-full bg-warning-50 px-2 py-0.5 text-theme-xs font-medium text-warning-600 dark:bg-warning-500/15 dark:text-orange-400"
+                class="rounded-full bg-success-50 px-2 py-0.5 text-theme-xs font-medium text-success-600 dark:bg-success-500/15 dark:text-success-500"
               >
-                Pending Approval
+                Active
               </p>
             </div>
           </td>
@@ -202,17 +226,17 @@
           <td class="py-3">
             <div class="flex items-center">
               <div class="flex items-center gap-3">
-                <div class="h-[50px] w-[50px] overflow-hidden rounded-md">
-                  <img src="./images/product/product-03.jpg" alt="Product" />
+                <div class="h-[50px] w-[50px] overflow-hidden rounded-full bg-white border border-gray-200 p-1 flex items-center justify-center">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Harrods_Brand.svg/1200px-Harrods_Brand.svg.png" alt="Harrods" class="max-w-full max-h-full object-contain" />
                 </div>
                 <div>
                   <p
                     class="font-medium text-gray-800 text-theme-sm dark:text-white/90"
                   >
-                    Hugo Boss - ORD-2025-0338
+                    Harrods
                   </p>
                   <span class="text-gray-500 text-theme-xs dark:text-gray-400">
-                    Packaging & Bags
+                    Luxury Retail
                   </span>
                 </div>
               </div>
@@ -220,15 +244,22 @@
           </td>
           <td class="py-3">
             <div class="flex items-center">
-              <p class="text-gray-500 text-theme-sm dark:text-gray-400">
-                Jennifer Clarke
+              <p class="text-gray-800 text-theme-sm font-semibold dark:text-white">
+                1,956
+              </p>
+            </div>
+          </td>
+          <td class="py-3">
+            <div class="flex items-center">
+              <p class="text-gray-800 text-theme-sm font-semibold dark:text-white">
+                £1,892,400
               </p>
             </div>
           </td>
           <td class="py-3">
             <div class="flex items-center">
               <p class="text-gray-500 text-theme-sm dark:text-gray-400">
-                £1,240.00
+                1
               </p>
             </div>
           </td>
@@ -237,7 +268,7 @@
               <p
                 class="rounded-full bg-success-50 px-2 py-0.5 text-theme-xs font-medium text-success-600 dark:bg-success-500/15 dark:text-success-500"
               >
-                Fulfilled
+                Active
               </p>
             </div>
           </td>
@@ -248,17 +279,17 @@
           <td class="py-3">
             <div class="flex items-center">
               <div class="flex items-center gap-3">
-                <div class="h-[50px] w-[50px] overflow-hidden rounded-md">
-                  <img src="./images/product/product-04.jpg" alt="Product" />
+                <div class="h-[50px] w-[50px] overflow-hidden rounded-full bg-orange-500 border border-gray-200 p-2 flex items-center justify-center">
+                  <span class="text-white font-bold text-lg">W</span>
                 </div>
                 <div>
                   <p
                     class="font-medium text-gray-800 text-theme-sm dark:text-white/90"
                   >
-                    Nike Europe - ORD-2025-0337
+                    Wasabi
                   </p>
                   <span class="text-gray-500 text-theme-xs dark:text-gray-400">
-                    Hangers & Fixtures
+                    Fast Food
                   </span>
                 </div>
               </div>
@@ -266,15 +297,22 @@
           </td>
           <td class="py-3">
             <div class="flex items-center">
-              <p class="text-gray-500 text-theme-sm dark:text-gray-400">
-                Jan de Vries
+              <p class="text-gray-800 text-theme-sm font-semibold dark:text-white">
+                1,204
+              </p>
+            </div>
+          </td>
+          <td class="py-3">
+            <div class="flex items-center">
+              <p class="text-gray-800 text-theme-sm font-semibold dark:text-white">
+                £687,300
               </p>
             </div>
           </td>
           <td class="py-3">
             <div class="flex items-center">
               <p class="text-gray-500 text-theme-sm dark:text-gray-400">
-                €3,420.00
+                67
               </p>
             </div>
           </td>
@@ -283,7 +321,7 @@
               <p
                 class="rounded-full bg-success-50 px-2 py-0.5 text-theme-xs font-medium text-success-600 dark:bg-success-500/15 dark:text-success-500"
               >
-                Fulfilled
+                Active
               </p>
             </div>
           </td>
@@ -294,17 +332,17 @@
           <td class="py-3">
             <div class="flex items-center">
               <div class="flex items-center gap-3">
-                <div class="h-[50px] w-[50px] overflow-hidden rounded-md">
-                  <img src="./images/product/product-05.jpg" alt="Product" />
+                <div class="h-[50px] w-[50px] overflow-hidden rounded-full bg-white border border-gray-200 p-1 flex items-center justify-center">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Schuh_logo.svg/2560px-Schuh_logo.svg.png" alt="Schuh" class="max-w-full max-h-full object-contain" />
                 </div>
                 <div>
                   <p
                     class="font-medium text-gray-800 text-theme-sm dark:text-white/90"
                   >
-                    Adidas UK - ORD-2025-0336
+                    Schuh
                   </p>
                   <span class="text-gray-500 text-theme-xs dark:text-gray-400">
-                    Store Consumables
+                    Footwear Retail
                   </span>
                 </div>
               </div>
@@ -312,24 +350,31 @@
           </td>
           <td class="py-3">
             <div class="flex items-center">
-              <p class="text-gray-500 text-theme-sm dark:text-gray-400">
-                Emma Richardson
+              <p class="text-gray-800 text-theme-sm font-semibold dark:text-white">
+                856
+              </p>
+            </div>
+          </td>
+          <td class="py-3">
+            <div class="flex items-center">
+              <p class="text-gray-800 text-theme-sm font-semibold dark:text-white">
+                £492,400
               </p>
             </div>
           </td>
           <td class="py-3">
             <div class="flex items-center">
               <p class="text-gray-500 text-theme-sm dark:text-gray-400">
-                £1,840.00
+                132
               </p>
             </div>
           </td>
           <td class="py-3">
             <div class="flex items-center">
               <p
-                class="rounded-full bg-success-50 px-2 py-0.5 text-theme-xs font-medium text-success-700 dark:bg-success-500/15 dark:text-success-500"
+                class="rounded-full bg-success-50 px-2 py-0.5 text-theme-xs font-medium text-success-600 dark:bg-success-500/15 dark:text-success-500"
               >
-                Delivered
+                Active
               </p>
             </div>
           </td>

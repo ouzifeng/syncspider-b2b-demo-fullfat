@@ -17,27 +17,47 @@
       'cartCount': 3,
       'user': {
         name: 'Sarah Mitchell',
-        email: 'sarah.mitchell@hugoboss.com',
-        company: 'Hugo Boss',
-        role: 'Buyer'
+        email: 'sarah.mitchell@starbucks.co.uk',
+        account: 'Starbucks',
+        role: 'Store Buyer'
+      },
+      // The buyer's store (cost center)
+      'store': {
+        name: 'London Oxford Street',
+        code: 'STR-LON-001',
+        address: '234 Oxford Street, London, W1C 1DE'
       },
       'step': 1,
       'poNumber': '',
       'orderNotes': '',
       'cartItems': [
-        { id: 1, name: 'Branded Carrier Bags - Large', sku: 'BAG-CAR-LG', price: 12.50, qty: 10, costCenter: 'Packaging & Bags', address: 'Head Office' },
-        { id: 2, name: 'Till Rolls (Thermal 80mm)', sku: 'TILL-80-TH', price: 8.99, qty: 25, costCenter: 'Store Consumables', address: 'Head Office' },
-        { id: 3, name: 'Blue Roll (2-Ply)', sku: 'BLUE-ROLL-2', price: 18.50, qty: 15, costCenter: 'Cleaning Supplies', address: 'Store - Manchester' }
+        { id: 1, name: 'Branded Carrier Bags - Large', sku: 'BAG-CAR-LG', price: 12.50, qty: 10, budgetCategory: 'Packaging', address: 'London Oxford Street', addressId: 1 },
+        { id: 2, name: 'Till Rolls (Thermal 80mm)', sku: 'TILL-80-TH', price: 8.99, qty: 25, budgetCategory: 'Till Rolls & POS', address: 'London Oxford Street', addressId: 1 },
+        { id: 3, name: 'Staff Polo Shirt - Black', sku: 'POLO-BLK-M', price: 18.50, qty: 15, budgetCategory: 'Shirts & Uniforms', address: 'London Oxford Street', addressId: 1 }
       ],
       'dispatchSchedule': {
         nextDispatch: 'Wednesday, 22nd January 2025',
         frequency: '4th Wednesday of each month',
         cutoffDate: 'Monday, 20th January 2025'
       },
+      'emergencyDelivery': false,
+      'emergencyCharge': 75.00,
+      'deliveryType': 'standard',
+      'cartonCount': 4,
+      'totalWeight': 28.5,
       'requiresApproval': true,
       'approver': 'Jennifer Clarke',
       get subtotal() {
         return this.cartItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      },
+      get deliveryCharge() {
+        if (this.emergencyDelivery) return this.emergencyCharge;
+        // Standard delivery: free over £500, otherwise £4.50 per carton
+        if (this.subtotal >= 500) return 0;
+        return this.cartonCount * 4.50;
+      },
+      get orderTotal() {
+        return this.subtotal + this.deliveryCharge;
       },
       get deliveryAddresses() {
         const addresses = {};
@@ -103,18 +123,30 @@
           <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
             <!-- Main Content -->
             <div class="lg:col-span-2 space-y-6">
-              <!-- Step 1: Delivery Addresses -->
+              <!-- Step 1: Delivery Summary -->
               <div x-show="step === 1" class="p-6 bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700">
-                <h2 class="mb-6 text-xl font-bold text-gray-900 dark:text-white">Delivery Addresses</h2>
+                <h2 class="mb-6 text-xl font-bold text-gray-900 dark:text-white">Delivery Summary</h2>
                 <p class="mb-6 text-sm text-gray-600 dark:text-gray-400">
-                  Your order will be split across <span x-text="Object.keys(deliveryAddresses).length"></span> location(s)
+                  Your order will be delivered to <span class="font-medium" x-text="Object.keys(deliveryAddresses).length"></span> location(s)
                 </p>
 
+                <!-- Delivery Locations -->
                 <div class="space-y-4">
                   <template x-for="(items, address) in deliveryAddresses" :key="address">
                     <div class="p-4 border border-gray-200 rounded-lg dark:border-gray-700">
-                      <h3 class="mb-3 font-semibold text-gray-900 dark:text-white" x-text="address"></h3>
-                      <div class="space-y-2">
+                      <div class="flex items-start gap-3 mb-3">
+                        <div class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30">
+                          <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                        </div>
+                        <div>
+                          <h3 class="font-semibold text-gray-900 dark:text-white" x-text="address"></h3>
+                          <p class="text-xs text-gray-500 dark:text-gray-400"><span x-text="items.length"></span> item(s)</p>
+                        </div>
+                      </div>
+                      <div class="pl-11 space-y-2">
                         <template x-for="item in items" :key="item.id">
                           <div class="flex items-center justify-between text-sm">
                             <span class="text-gray-700 dark:text-gray-300" x-text="item.name"></span>
@@ -125,6 +157,10 @@
                     </div>
                   </template>
                 </div>
+
+                <p class="mt-4 text-xs text-gray-500 dark:text-gray-400">
+                  Need to change delivery locations? <a href="buyer-cart.html" class="text-blue-600 hover:underline dark:text-blue-400">Go back to cart</a>
+                </p>
 
                 <button @click="step = 2" class="flex items-center justify-center w-full gap-2 px-6 py-3 mt-6 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">
                   Continue to Dispatch Schedule
@@ -152,21 +188,82 @@
                   </div>
                 </div>
 
-                <div class="p-6 mb-6 border border-gray-200 rounded-lg dark:border-gray-700">
-                  <div class="flex items-center gap-4 mb-4">
-                    <div class="flex items-center justify-center w-12 h-12 bg-green-50 rounded-full dark:bg-green-900/20">
-                      <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                      </svg>
+                <!-- Delivery Options -->
+                <div class="mb-6 space-y-4">
+                  <!-- Standard Delivery Option -->
+                  <div
+                    @click="emergencyDelivery = false"
+                    :class="!emergencyDelivery ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700'"
+                    class="p-4 border-2 rounded-lg cursor-pointer transition-colors"
+                  >
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-4">
+                        <div :class="!emergencyDelivery ? 'bg-blue-600 border-blue-600' : 'bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600'" class="flex items-center justify-center w-5 h-5 border-2 rounded-full">
+                          <div x-show="!emergencyDelivery" class="w-2.5 h-2.5 bg-white rounded-full"></div>
+                        </div>
+                        <div>
+                          <p class="font-semibold text-gray-900 dark:text-white">Standard Delivery</p>
+                          <p class="text-sm text-gray-600 dark:text-gray-400">Next scheduled dispatch: <span x-text="dispatchSchedule.nextDispatch"></span></p>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <p x-show="subtotal >= 500" class="text-lg font-bold text-green-600 dark:text-green-400">FREE</p>
+                        <p x-show="subtotal < 500" class="text-lg font-bold text-gray-900 dark:text-white">£<span x-text="(cartonCount * 4.50).toFixed(2)"></span></p>
+                        <p x-show="subtotal < 500" class="text-xs text-gray-500 dark:text-gray-400"><span x-text="cartonCount"></span> cartons @ £4.50/carton</p>
+                      </div>
                     </div>
-                    <div>
-                      <p class="text-sm text-gray-600 dark:text-gray-400">Next Dispatch Date</p>
-                      <p class="text-xl font-bold text-gray-900 dark:text-white" x-text="dispatchSchedule.nextDispatch"></p>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 ml-9">
+                      Cutoff: <span class="font-semibold" x-text="dispatchSchedule.cutoffDate"></span>
+                    </p>
+                  </div>
+
+                  <!-- Emergency Delivery Option -->
+                  <div
+                    @click="emergencyDelivery = true"
+                    :class="emergencyDelivery ? 'border-orange-500 bg-orange-50 dark:bg-orange-900/20' : 'border-gray-200 dark:border-gray-700'"
+                    class="p-4 border-2 rounded-lg cursor-pointer transition-colors"
+                  >
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-4">
+                        <div :class="emergencyDelivery ? 'bg-orange-600 border-orange-600' : 'bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600'" class="flex items-center justify-center w-5 h-5 border-2 rounded-full">
+                          <div x-show="emergencyDelivery" class="w-2.5 h-2.5 bg-white rounded-full"></div>
+                        </div>
+                        <div>
+                          <div class="flex items-center gap-2">
+                            <p class="font-semibold text-gray-900 dark:text-white">Emergency Delivery</p>
+                            <span class="px-2 py-0.5 text-xs font-medium text-orange-800 bg-orange-200 rounded-full dark:text-orange-200 dark:bg-orange-800">Express</span>
+                          </div>
+                          <p class="text-sm text-gray-600 dark:text-gray-400">Dispatched within 24-48 hours</p>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <p class="text-lg font-bold text-orange-600 dark:text-orange-400">+£<span x-text="emergencyCharge.toFixed(2)"></span></p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Priority handling</p>
+                      </div>
+                    </div>
+                    <div class="mt-2 ml-9 p-2 bg-orange-100 dark:bg-orange-900/30 rounded text-sm text-orange-800 dark:text-orange-300">
+                      <strong>Note:</strong> Emergency orders are dispatched outside your regular schedule and incur an additional charge.
                     </div>
                   </div>
-                  <p class="text-sm text-gray-600 dark:text-gray-400">
-                    Order cutoff: <span class="font-semibold text-gray-900 dark:text-white" x-text="dispatchSchedule.cutoffDate"></span>
-                  </p>
+                </div>
+
+                <!-- Delivery Summary -->
+                <div class="p-4 mb-6 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                  <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">Delivery Details</h4>
+                  <div class="space-y-1 text-sm">
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Estimated cartons:</span>
+                      <span class="text-gray-900 dark:text-white" x-text="cartonCount"></span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Total weight:</span>
+                      <span class="text-gray-900 dark:text-white"><span x-text="totalWeight"></span> kg</span>
+                    </div>
+                    <div class="flex justify-between font-semibold pt-2 border-t border-gray-200 dark:border-gray-600">
+                      <span class="text-gray-900 dark:text-white">Delivery charge:</span>
+                      <span :class="deliveryCharge === 0 ? 'text-green-600 dark:text-green-400' : 'text-gray-900 dark:text-white'" x-text="deliveryCharge === 0 ? 'FREE' : '£' + deliveryCharge.toFixed(2)"></span>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- PO Number -->
@@ -237,7 +334,7 @@
                         <div class="flex-1">
                           <p class="text-sm font-medium text-gray-900 dark:text-white" x-text="item.name"></p>
                           <p class="text-xs text-gray-500 dark:text-gray-400">
-                            Qty: <span x-text="item.qty"></span> • <span x-text="item.costCenter"></span> • <span x-text="item.address"></span>
+                            Qty: <span x-text="item.qty"></span> • Budget: <span x-text="item.budgetCategory"></span>
                           </p>
                         </div>
                         <p class="text-sm font-semibold text-gray-900 dark:text-white" x-text="formatCurrency(item.price * item.qty)"></p>
@@ -250,6 +347,10 @@
                 <div class="p-4 mb-6 bg-gray-50 rounded-lg dark:bg-gray-900">
                   <div class="space-y-2 text-sm">
                     <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-gray-400">Store (Cost Center):</span>
+                      <span class="font-medium text-gray-900 dark:text-white" x-text="store.name"></span>
+                    </div>
+                    <div class="flex justify-between">
                       <span class="text-gray-600 dark:text-gray-400">PO Number:</span>
                       <span class="font-medium text-gray-900 dark:text-white" x-text="poNumber"></span>
                     </div>
@@ -258,8 +359,8 @@
                       <span class="font-medium text-gray-900 dark:text-white" x-text="dispatchSchedule.nextDispatch"></span>
                     </div>
                     <div class="flex justify-between">
-                      <span class="text-gray-600 dark:text-gray-400">Delivery Locations:</span>
-                      <span class="font-medium text-gray-900 dark:text-white" x-text="Object.keys(deliveryAddresses).length"></span>
+                      <span class="text-gray-600 dark:text-gray-400">Delivery Address:</span>
+                      <span class="font-medium text-gray-900 dark:text-white" x-text="store.address"></span>
                     </div>
                   </div>
                 </div>
@@ -292,14 +393,23 @@
                     <span class="text-sm font-semibold text-gray-900 dark:text-white" x-text="formatCurrency(subtotal)"></span>
                   </div>
                   <div class="flex items-center justify-between mb-2">
-                    <span class="text-sm text-gray-600 dark:text-gray-400">Delivery</span>
-                    <span class="text-sm font-semibold text-green-600 dark:text-green-400">FREE</span>
+                    <span class="text-sm text-gray-600 dark:text-gray-400">Delivery (<span x-text="cartonCount"></span> cartons)</span>
+                    <span class="text-sm font-semibold" :class="deliveryCharge === 0 ? 'text-green-600 dark:text-green-400' : 'text-gray-900 dark:text-white'" x-text="deliveryCharge === 0 ? 'FREE' : formatCurrency(deliveryCharge)"></span>
+                  </div>
+                  <div x-show="emergencyDelivery" class="flex items-center justify-between mb-2 text-orange-600 dark:text-orange-400">
+                    <span class="text-sm flex items-center gap-1">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                      </svg>
+                      Emergency delivery
+                    </span>
+                    <span class="text-sm font-semibold">Included</span>
                   </div>
                 </div>
 
                 <div class="flex items-center justify-between mb-6">
                   <span class="text-lg font-semibold text-gray-900 dark:text-white">Total</span>
-                  <span class="text-2xl font-bold text-gray-900 dark:text-white" x-text="formatCurrency(subtotal)"></span>
+                  <span class="text-2xl font-bold text-gray-900 dark:text-white" x-text="formatCurrency(orderTotal)"></span>
                 </div>
 
                 <div class="p-4 bg-gray-50 rounded-lg dark:bg-gray-900">

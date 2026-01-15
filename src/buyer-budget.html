@@ -17,104 +17,122 @@
       'cartCount': 3,
       'user': {
         name: 'Sarah Mitchell',
-        email: 'sarah.mitchell@hugoboss.com',
-        company: 'Hugo Boss',
-        role: 'Buyer'
+        email: 'sarah.mitchell@starbucks.co.uk',
+        company: 'Starbucks',
+        role: 'Store Buyer'
+      },
+      // The buyer's store (cost center)
+      'store': {
+        name: 'London Oxford Street',
+        code: 'STR-LON-001',
+        address: '234 Oxford Street, London, W1C 1DE',
+        region: 'London',
+        manager: 'James Wilson'
       },
       'selectedPeriod': 'mtd',
-      'budgets': [
+      // Budget categories within the store
+      'budgetCategories': [
         {
-          name: 'Packaging & Bags',
-          code: 'CC-001',
-          total: 12000,
-          used: 10200,
+          name: 'Shirts & Uniforms',
+          icon: '👕',
+          total: 7500,
+          used: 6800,
           pending: 125,
-          manager: 'Jennifer Clarke',
           resetDate: '2025-02-01',
           topProducts: [
-            { name: 'Branded Carrier Bags - Large', spent: 3200 },
-            { name: 'Gift Boxes - Medium', spent: 2800 },
-            { name: 'Tissue Paper Sheets', spent: 1900 }
+            { name: 'Staff Polo Shirt - Black', spent: 3200 },
+            { name: 'Staff Polo Shirt - White', spent: 2100 },
+            { name: 'Name Badges', spent: 1500 }
           ]
         },
         {
-          name: 'Store Consumables',
-          code: 'CC-002',
-          total: 8500,
-          used: 7820,
-          pending: 224,
-          manager: 'Jennifer Clarke',
+          name: 'Packaging',
+          icon: '📦',
+          total: 4500,
+          used: 4100,
+          pending: 85,
           resetDate: '2025-02-01',
           topProducts: [
-            { name: 'Till Rolls (Thermal 80mm)', spent: 4200 },
-            { name: 'Receipt Paper', spent: 2100 },
-            { name: 'Security Tags', spent: 1520 }
+            { name: 'Branded Carrier Bags - Large', spent: 1800 },
+            { name: 'Takeaway Cups - Grande', spent: 1400 },
+            { name: 'Paper Bags - Small', spent: 900 }
           ]
         },
         {
-          name: 'Cleaning Supplies',
-          code: 'CC-003',
-          total: 5000,
-          used: 3200,
-          pending: 277,
-          manager: 'Jennifer Clarke',
+          name: 'Cleaning',
+          icon: '🧹',
+          total: 3000,
+          used: 2400,
+          pending: 150,
           resetDate: '2025-02-01',
           topProducts: [
-            { name: 'Blue Roll (2-Ply)', spent: 1850 },
-            { name: 'Toilet Paper (2-Ply)', spent: 900 },
-            { name: 'Hand Soap Dispenser', spent: 450 }
+            { name: 'Blue Roll (2-Ply)', spent: 950 },
+            { name: 'Floor Cleaner - 5L', spent: 720 },
+            { name: 'Glass Cleaner Spray', spent: 450 }
           ]
         },
         {
-          name: 'Uniforms',
-          code: 'CC-004',
-          total: 15000,
-          used: 8500,
+          name: 'Till Rolls & POS',
+          icon: '🧾',
+          total: 2000,
+          used: 1850,
           pending: 0,
-          manager: 'Jennifer Clarke',
           resetDate: '2025-02-01',
           topProducts: [
-            { name: 'Staff Uniform - Polo Shirt', spent: 4200 },
-            { name: 'Staff Uniform - Trousers', spent: 3100 },
-            { name: 'Name Badges', spent: 1200 }
+            { name: 'Till Rolls (Thermal 80mm)', spent: 1200 },
+            { name: 'Card Machine Rolls', spent: 450 },
+            { name: 'Receipt Printer Ribbon', spent: 200 }
           ]
         },
         {
-          name: 'Store Fixtures',
-          code: 'CC-005',
-          total: 20000,
-          used: 12400,
-          pending: 0,
-          manager: 'Jennifer Clarke',
+          name: 'Washroom Supplies',
+          icon: '🚿',
+          total: 1200,
+          used: 980,
+          pending: 45,
           resetDate: '2025-02-01',
           topProducts: [
-            { name: 'Wooden Hangers', spent: 5200 },
-            { name: 'Display Mannequins', spent: 4800 },
-            { name: 'Shelf Dividers', spent: 2400 }
+            { name: 'Hand Soap Refills', spent: 420 },
+            { name: 'Paper Towels', spent: 350 },
+            { name: 'Air Freshener', spent: 210 }
+          ]
+        },
+        {
+          name: 'Safety Equipment',
+          icon: '🦺',
+          total: 1500,
+          used: 620,
+          pending: 0,
+          budgetExempt: true,
+          resetDate: '2025-02-01',
+          topProducts: [
+            { name: 'First Aid Kit Refills', spent: 280 },
+            { name: 'Safety Signs', spent: 180 },
+            { name: 'Fire Extinguisher Service', spent: 160 }
           ]
         }
       ],
       get totalBudget() {
-        return this.budgets.reduce((sum, b) => sum + b.total, 0);
+        return this.budgetCategories.reduce((sum, b) => sum + b.total, 0);
       },
       get totalUsed() {
-        return this.budgets.reduce((sum, b) => sum + b.used, 0);
+        return this.budgetCategories.reduce((sum, b) => sum + b.used, 0);
       },
       get totalPending() {
-        return this.budgets.reduce((sum, b) => sum + b.pending, 0);
+        return this.budgetCategories.reduce((sum, b) => sum + b.pending, 0);
       },
       get totalAvailable() {
         return this.totalBudget - this.totalUsed - this.totalPending;
       },
-      getPercentUsed(budget) {
-        return ((budget.used / budget.total) * 100).toFixed(1);
+      getPercentUsed(category) {
+        return ((category.used / category.total) * 100).toFixed(1);
       },
-      getPercentPending(budget) {
-        return ((budget.pending / budget.total) * 100).toFixed(1);
+      getPercentPending(category) {
+        return ((category.pending / category.total) * 100).toFixed(1);
       },
-      getPercentAvailable(budget) {
-        const available = budget.total - budget.used - budget.pending;
-        return ((available / budget.total) * 100).toFixed(1);
+      getPercentAvailable(category) {
+        const available = category.total - category.used - category.pending;
+        return ((available / category.total) * 100).toFixed(1);
       },
       getStatusColor(percent) {
         if (percent >= 95) return 'red';
@@ -157,8 +175,27 @@
           <div class="mb-8">
             <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Budget Overview</h1>
             <p class="mt-2 text-gray-600 dark:text-gray-400">
-              Monitor your cost center budgets and spending
+              Monitor your store's budget categories and spending
             </p>
+          </div>
+
+          <!-- Store Info Card -->
+          <div class="p-4 mb-6 bg-blue-50 border border-blue-200 rounded-xl dark:bg-blue-900/20 dark:border-blue-800">
+            <div class="flex items-center gap-4">
+              <div class="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-100 dark:bg-blue-900/40">
+                <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+              </div>
+              <div class="flex-1">
+                <h2 class="text-lg font-bold text-blue-900 dark:text-blue-100" x-text="store.name"></h2>
+                <p class="text-sm text-blue-700 dark:text-blue-300" x-text="store.code + ' • ' + store.address"></p>
+              </div>
+              <div class="text-right">
+                <p class="text-xs text-blue-600 dark:text-blue-400">Store Manager</p>
+                <p class="text-sm font-medium text-blue-900 dark:text-blue-100" x-text="store.manager"></p>
+              </div>
+            </div>
           </div>
 
           <!-- Summary Cards -->
@@ -235,33 +272,45 @@
               <div>
                 <p class="text-sm font-medium text-blue-800 dark:text-blue-300">Budget Reset</p>
                 <p class="mt-1 text-sm text-blue-700 dark:text-blue-400">
-                  All cost center budgets will reset on <strong x-text="formatDate(budgets[0].resetDate)"></strong>
-                  (<span x-text="getDaysUntilReset(budgets[0].resetDate)"></span> days remaining)
+                  All store budget categories will reset on <strong x-text="formatDate(budgetCategories[0].resetDate)"></strong>
+                  (<span x-text="getDaysUntilReset(budgetCategories[0].resetDate)"></span> days remaining)
                 </p>
               </div>
             </div>
           </div>
 
-          <!-- Cost Center Budgets -->
+          <!-- Budget Categories -->
           <div class="mb-6">
-            <h2 class="mb-4 text-xl font-bold text-gray-900 dark:text-white">Cost Center Budgets</h2>
+            <h2 class="mb-4 text-xl font-bold text-gray-900 dark:text-white">Budget Categories</h2>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Your store's spending is tracked across these categories</p>
           </div>
 
           <div class="space-y-6">
-            <template x-for="budget in budgets" :key="budget.code">
-              <div class="p-6 bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700">
-                <!-- Budget Header -->
+            <template x-for="category in budgetCategories" :key="category.name">
+              <div class="p-6 bg-white border border-gray-200 rounded-2xl dark:bg-gray-800 dark:border-gray-700"
+                :class="category.budgetExempt ? 'border-purple-200 dark:border-purple-800' : ''">
+                <!-- Category Header -->
                 <div class="flex items-start justify-between mb-6">
-                  <div>
-                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white" x-text="budget.name"></h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">
-                      <span x-text="budget.code"></span> • Managed by <span x-text="budget.manager"></span>
-                    </p>
+                  <div class="flex items-center gap-3">
+                    <span class="text-3xl" x-text="category.icon"></span>
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white" x-text="category.name"></h3>
+                        <template x-if="category.budgetExempt">
+                          <span class="px-2 py-0.5 text-xs font-medium bg-purple-100 text-purple-700 rounded dark:bg-purple-900/30 dark:text-purple-400">
+                            Budget Exempt
+                          </span>
+                        </template>
+                      </div>
+                      <p class="text-sm text-gray-500 dark:text-gray-400">
+                        Yearly budget for <span x-text="store.name"></span>
+                      </p>
+                    </div>
                   </div>
                   <div class="text-right">
-                    <p class="text-2xl font-bold text-gray-900 dark:text-white" x-text="formatCurrency(budget.used)"></p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-white" x-text="formatCurrency(category.used)"></p>
                     <p class="text-sm text-gray-500 dark:text-gray-400">
-                      of <span x-text="formatCurrency(budget.total)"></span>
+                      of <span x-text="formatCurrency(category.total)"></span>
                     </p>
                   </div>
                 </div>
@@ -270,55 +319,55 @@
                 <div class="mb-4">
                   <div class="flex items-center justify-between mb-2 text-xs">
                     <span class="text-gray-600 dark:text-gray-400">Budget Usage</span>
-                    <span class="font-medium text-gray-900 dark:text-white" x-text="getPercentUsed(budget) + '%'"></span>
+                    <span class="font-medium text-gray-900 dark:text-white" x-text="getPercentUsed(category) + '%'"></span>
                   </div>
                   <div class="relative w-full h-4 overflow-hidden bg-gray-200 rounded-full dark:bg-gray-700">
                     <!-- Used (Red/Orange/Green based on percentage) -->
                     <div
                       class="absolute top-0 left-0 h-full transition-all"
                       :class="{
-                        'bg-green-500': getPercentUsed(budget) < 70,
-                        'bg-yellow-500': getPercentUsed(budget) >= 70 && getPercentUsed(budget) < 85,
-                        'bg-orange-500': getPercentUsed(budget) >= 85 && getPercentUsed(budget) < 95,
-                        'bg-red-500': getPercentUsed(budget) >= 95
+                        'bg-green-500': getPercentUsed(category) < 70,
+                        'bg-yellow-500': getPercentUsed(category) >= 70 && getPercentUsed(category) < 85,
+                        'bg-orange-500': getPercentUsed(category) >= 85 && getPercentUsed(category) < 95,
+                        'bg-red-500': getPercentUsed(category) >= 95
                       }"
-                      :style="'width: ' + getPercentUsed(budget) + '%'"
+                      :style="'width: ' + getPercentUsed(category) + '%'"
                     ></div>
                     <!-- Pending (striped pattern) -->
                     <div
                       class="absolute top-0 h-full transition-all bg-gray-400 dark:bg-gray-500"
                       style="background-image: repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(255,255,255,.2) 5px, rgba(255,255,255,.2) 10px);"
-                      :style="'left: ' + getPercentUsed(budget) + '%; width: ' + getPercentPending(budget) + '%'"
+                      :style="'left: ' + getPercentUsed(category) + '%; width: ' + getPercentPending(category) + '%'"
                     ></div>
                   </div>
                   <div class="flex items-center justify-between mt-2 text-xs text-gray-500 dark:text-gray-400">
-                    <span>Spent: <strong x-text="formatCurrency(budget.used)"></strong></span>
-                    <span x-show="budget.pending > 0">Pending: <strong x-text="formatCurrency(budget.pending)"></strong></span>
-                    <span>Available: <strong x-text="formatCurrency(budget.total - budget.used - budget.pending)"></strong></span>
+                    <span>Spent: <strong x-text="formatCurrency(category.used)"></strong></span>
+                    <span x-show="category.pending > 0">Pending: <strong x-text="formatCurrency(category.pending)"></strong></span>
+                    <span>Available: <strong x-text="formatCurrency(category.total - category.used - category.pending)"></strong></span>
                   </div>
                 </div>
 
                 <!-- Budget Alert -->
                 <div
-                  x-show="getPercentUsed(budget) >= 85"
+                  x-show="getPercentUsed(category) >= 85 && !category.budgetExempt"
                   class="p-3 mb-4 border-l-4 rounded-lg"
                   :class="{
-                    'border-orange-500 bg-orange-50 dark:bg-orange-900/20': getPercentUsed(budget) >= 85 && getPercentUsed(budget) < 95,
-                    'border-red-500 bg-red-50 dark:bg-red-900/20': getPercentUsed(budget) >= 95
+                    'border-orange-500 bg-orange-50 dark:bg-orange-900/20': getPercentUsed(category) >= 85 && getPercentUsed(category) < 95,
+                    'border-red-500 bg-red-50 dark:bg-red-900/20': getPercentUsed(category) >= 95
                   }"
                 >
                   <div class="flex items-start gap-2">
-                    <svg class="w-5 h-5 mt-0.5 flex-shrink-0" :class="getPercentUsed(budget) >= 95 ? 'text-red-600 dark:text-red-400' : 'text-orange-600 dark:text-orange-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 mt-0.5 flex-shrink-0" :class="getPercentUsed(category) >= 95 ? 'text-red-600 dark:text-red-400' : 'text-orange-600 dark:text-orange-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>
                     <div>
-                      <p class="text-sm font-medium" :class="getPercentUsed(budget) >= 95 ? 'text-red-800 dark:text-red-300' : 'text-orange-800 dark:text-orange-300'">
-                        <span x-show="getPercentUsed(budget) >= 95">Budget Almost Exhausted</span>
-                        <span x-show="getPercentUsed(budget) >= 85 && getPercentUsed(budget) < 95">Budget Running Low</span>
+                      <p class="text-sm font-medium" :class="getPercentUsed(category) >= 95 ? 'text-red-800 dark:text-red-300' : 'text-orange-800 dark:text-orange-300'">
+                        <span x-show="getPercentUsed(category) >= 95">Budget Almost Exhausted</span>
+                        <span x-show="getPercentUsed(category) >= 85 && getPercentUsed(category) < 95">Budget Running Low</span>
                       </p>
-                      <p class="mt-1 text-xs" :class="getPercentUsed(budget) >= 95 ? 'text-red-700 dark:text-red-400' : 'text-orange-700 dark:text-orange-400'">
-                        <span x-show="getPercentUsed(budget) >= 95">Only <strong x-text="formatCurrency(budget.total - budget.used - budget.pending)"></strong> remaining - additional orders will require approval</span>
-                        <span x-show="getPercentUsed(budget) >= 85 && getPercentUsed(budget) < 95">You've used <strong x-text="getPercentUsed(budget) + '%'"></strong> of this budget</span>
+                      <p class="mt-1 text-xs" :class="getPercentUsed(category) >= 95 ? 'text-red-700 dark:text-red-400' : 'text-orange-700 dark:text-orange-400'">
+                        <span x-show="getPercentUsed(category) >= 95">Only <strong x-text="formatCurrency(category.total - category.used - category.pending)"></strong> remaining - additional orders will require approval</span>
+                        <span x-show="getPercentUsed(category) >= 85 && getPercentUsed(category) < 95">You've used <strong x-text="getPercentUsed(category) + '%'"></strong> of this budget</span>
                       </p>
                     </div>
                   </div>
@@ -328,7 +377,7 @@
                 <div>
                   <h4 class="mb-3 text-sm font-semibold text-gray-900 dark:text-white">Top Products by Spend</h4>
                   <div class="space-y-2">
-                    <template x-for="(product, index) in budget.topProducts" :key="index">
+                    <template x-for="(product, index) in category.topProducts" :key="index">
                       <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg dark:border-gray-700">
                         <div class="flex items-center gap-3">
                           <div class="flex items-center justify-center w-8 h-8 text-xs font-bold text-white rounded-full bg-gradient-to-br from-blue-500 to-blue-600" x-text="index + 1"></div>
@@ -336,7 +385,7 @@
                         </div>
                         <div class="text-right">
                           <p class="text-sm font-semibold text-gray-900 dark:text-white" x-text="formatCurrency(product.spent)"></p>
-                          <p class="text-xs text-gray-500 dark:text-gray-400" x-text="((product.spent / budget.used) * 100).toFixed(1) + '% of spend'"></p>
+                          <p class="text-xs text-gray-500 dark:text-gray-400" x-text="((product.spent / category.used) * 100).toFixed(1) + '% of spend'"></p>
                         </div>
                       </div>
                     </template>

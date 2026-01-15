@@ -17,9 +17,10 @@
       'cartCount': 3,
       'user': {
         name: 'Sarah Mitchell',
-        email: 'sarah.mitchell@hugoboss.com',
-        company: 'Hugo Boss',
-        role: 'Buyer'
+        email: 'sarah.mitchell@starbucks.co.uk',
+        account: 'Starbucks',
+        store: 'London - Oxford Street',
+        role: 'Store Buyer'
       },
       'filterStatus': 'all',
       'filterTimeframe': 'all',
@@ -44,6 +45,8 @@
           dispatchDate: '2024-12-27',
           estimatedDelivery: '2025-01-17',
           poNumber: 'PO-HB-2025-002',
+          trackingNumber: 'DPD-UK8847291045',
+          carrier: 'DPD',
           items_preview: ['Blue Roll', 'Toilet Paper']
         },
         {
@@ -282,9 +285,24 @@
                     </div>
 
                     <div x-show="order.status === 'dispatched'" class="p-3 mt-4 border-l-4 border-blue-500 rounded-lg bg-blue-50 dark:bg-blue-900/20">
-                      <p class="text-sm text-blue-800 dark:text-blue-300">
-                        Estimated delivery: <strong x-text="formatDate(order.estimatedDelivery)"></strong>
-                      </p>
+                      <div class="flex items-center justify-between flex-wrap gap-2">
+                        <div>
+                          <p class="text-sm text-blue-800 dark:text-blue-300">
+                            Estimated delivery: <strong x-text="formatDate(order.estimatedDelivery)"></strong>
+                          </p>
+                          <p x-show="order.trackingNumber" class="text-sm text-blue-700 dark:text-blue-400 mt-1">
+                            Tracking: <span class="font-mono font-semibold" x-text="order.trackingNumber"></span>
+                            <span x-show="order.carrier" class="text-xs ml-1">(<span x-text="order.carrier"></span>)</span>
+                          </p>
+                        </div>
+                        <a x-show="order.trackingNumber" href="#" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                          Track Package
+                        </a>
+                      </div>
                     </div>
 
                     <div x-show="order.status === 'delivered'" class="p-3 mt-4 border-l-4 border-green-500 rounded-lg bg-green-50 dark:bg-green-900/20">

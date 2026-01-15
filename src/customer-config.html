@@ -8,7 +8,7 @@
     />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <title>
-      Customer Configuration | CCS McLays - Customer Setup
+      Account Configuration | CCS McLays - Account Setup
     </title>
   </head>
   <body
@@ -44,7 +44,7 @@
         <main>
           <div class="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6"
             x-data="{
-              selectedCustomer: 'Hugo Boss',
+              selectedAccount: 'Starbucks',
               syncing: false,
               saving: false,
               successMessage: '',
@@ -53,67 +53,154 @@
               editingCostCenter: null,
               newCostCenter: { name: '', budget: 0, period: 'monthly', users: 0 },
 
-              customers: [
-                { id: 'HGBOSS001', name: 'Hugo Boss', type: 'active' },
-                { id: 'ADIDAS001', name: 'Adidas UK', type: 'active' },
-                { id: 'NIKEEU001', name: 'Nike Europe', type: 'active' },
-                { id: 'PUMA001', name: 'Puma International', type: 'active' },
-                { id: 'UNDER001', name: 'Under Armour', type: 'inactive' }
+              accounts: [
+                { id: 'STRBKS001', name: 'Starbucks', type: 'active' },
+                { id: 'JDSPORT001', name: 'JD Sports', type: 'active' },
+                { id: 'HARROD001', name: 'Harrods', type: 'active' },
+                { id: 'WASABI001', name: 'Wasabi', type: 'active' },
+                { id: 'SCHUH001', name: 'Schuh', type: 'active' }
               ],
 
+              // User Roles per account
+              userRoles: {
+                'Starbucks': [
+                  { id: 1, name: 'Head Office', description: 'Corporate procurement team', productsVisible: 320, users: 8, costCenters: ['Store Consumables', 'Packaging & Bags', 'Hangers & Fixtures', 'Cleaning Supplies', 'Branded Packaging', 'Till Rolls & POS', 'Display Materials', 'Store Signage', 'Washroom Supplies', 'Gift Wrap & Bags'], canApprove: true, priceList: 'Corporate Rate', active: true },
+                  { id: 2, name: 'Store Manager', description: 'Store-level management', productsVisible: 309, users: 45, costCenters: ['Store Consumables', 'Cleaning Supplies', 'Washroom Supplies'], canApprove: true, priceList: 'Standard Rate', active: true },
+                  { id: 3, name: 'Store User', description: 'Store staff ordering', productsVisible: 285, users: 120, costCenters: ['Store Consumables', 'Cleaning Supplies'], canApprove: false, priceList: 'Standard Rate', active: true }
+                ],
+                'JD Sports': [
+                  { id: 1, name: 'Head Office', description: 'Central buying team', productsVisible: 445, users: 12, costCenters: ['Store Consumables', 'Hangers & Fixtures', 'Packaging & Bags'], canApprove: true, priceList: 'Corporate Rate', active: true },
+                  { id: 2, name: 'Regional Manager', description: 'Regional oversight', productsVisible: 380, users: 8, costCenters: ['Store Consumables', 'Hangers & Fixtures'], canApprove: true, priceList: 'Regional Rate', active: true },
+                  { id: 3, name: 'Store Staff', description: 'Store-level ordering', productsVisible: 320, users: 156, costCenters: ['Store Consumables'], canApprove: false, priceList: 'Standard Rate', active: true }
+                ],
+                'Harrods': [
+                  { id: 1, name: 'Procurement', description: 'Central procurement', productsVisible: 520, users: 6, costCenters: ['Food Hall Consumables', 'Luxury Packaging', 'Gift Wrapping'], canApprove: true, priceList: 'Premium Rate', active: true },
+                  { id: 2, name: 'Department Head', description: 'Department management', productsVisible: 420, users: 28, costCenters: ['Food Hall Consumables', 'Gift Wrapping'], canApprove: true, priceList: 'Standard Rate', active: true },
+                  { id: 3, name: 'Floor Staff', description: 'Department staff', productsVisible: 350, users: 85, costCenters: ['Gift Wrapping'], canApprove: false, priceList: 'Standard Rate', active: true }
+                ],
+                'Wasabi': [
+                  { id: 1, name: 'Operations Manager', description: 'Central operations', productsVisible: 280, users: 5, costCenters: ['Takeaway Packaging', 'Store Consumables', 'Cleaning & Hygiene'], canApprove: true, priceList: 'Bulk Rate', active: true },
+                  { id: 2, name: 'Store Manager', description: 'Store management', productsVisible: 245, users: 45, costCenters: ['Takeaway Packaging', 'Store Consumables', 'Cleaning & Hygiene'], canApprove: true, priceList: 'Standard Rate', active: true },
+                  { id: 3, name: 'Store Staff', description: 'Store ordering', productsVisible: 180, users: 120, costCenters: ['Takeaway Packaging', 'Cleaning & Hygiene'], canApprove: false, priceList: 'Standard Rate', active: true }
+                ],
+                'Schuh': [
+                  { id: 1, name: 'Head Office', description: 'Central team', productsVisible: 310, users: 8, costCenters: ['Carrier Bags', 'Store Consumables', 'Cleaning Supplies'], canApprove: true, priceList: 'Corporate Rate', active: true },
+                  { id: 2, name: 'Store Manager', description: 'Store management', productsVisible: 275, users: 55, costCenters: ['Carrier Bags', 'Store Consumables', 'Cleaning Supplies'], canApprove: true, priceList: 'Standard Rate', active: true },
+                  { id: 3, name: 'Store Staff', description: 'Store staff', productsVisible: 220, users: 180, costCenters: ['Carrier Bags', 'Cleaning Supplies'], canApprove: false, priceList: 'Standard Rate', active: true }
+                ]
+              },
+
+              editRoleModal: false,
+              editingRole: null,
+
+              get currentUserRoles() {
+                return this.userRoles[this.selectedAccount] || [];
+              },
+
+              get totalRoleUsers() {
+                return this.currentUserRoles.reduce((sum, r) => sum + r.users, 0);
+              },
+
+              openEditRole(role) {
+                this.editingRole = JSON.parse(JSON.stringify(role));
+                this.editRoleModal = true;
+              },
+
+              saveRole() {
+                const roles = this.userRoles[this.selectedAccount];
+                const index = roles.findIndex(r => r.id === this.editingRole.id);
+                if (index > -1) {
+                  roles[index] = this.editingRole;
+                }
+                this.editRoleModal = false;
+                this.showSuccess('Role updated successfully');
+              },
+
               sageData: {
-                'Hugo Boss': {
-                  customerId: 'HGBOSS001',
-                  companyName: 'Hugo Boss UK Ltd',
-                  tradingAs: 'Hugo Boss',
-                  address: '12 Savile Row, London, W1S 3PG, United Kingdom',
-                  contactName: 'Michael Herrmann',
-                  contactEmail: 'accounts@hugoboss.co.uk',
-                  contactPhone: '+44 20 7123 4567',
-                  creditLimit: 50000,
+                'Starbucks': {
+                  accountId: 'STRBKS001',
+                  companyName: 'Starbucks Coffee Company (UK) Ltd',
+                  tradingAs: 'Starbucks',
+                  address: '80 New Bond Street, London, W1S 1SB, United Kingdom',
+                  contactName: 'Emma Richardson',
+                  contactEmail: 'procurement@starbucks.co.uk',
+                  contactPhone: '+44 20 7534 5000',
+                  creditLimit: 150000,
                   currency: 'GBP',
                   paymentTerms: '30 days',
                   accountStatus: 'Active',
                   lastSyncDate: '2025-01-06 15:32:00',
-                  totalOrders: 847,
-                  totalSpend: 423500
+                  totalOrders: 2847,
+                  totalSpend: 1423500
                 },
-                'Adidas UK': {
-                  customerId: 'ADIDAS001',
-                  companyName: 'Adidas UK Ltd',
-                  tradingAs: 'Adidas UK',
-                  address: 'Adidas House, Stockport, SK6 2SR, United Kingdom',
-                  contactName: 'Sarah Thompson',
-                  contactEmail: 'procurement@adidas.co.uk',
-                  contactPhone: '+44 161 555 8900',
-                  creditLimit: 75000,
+                'JD Sports': {
+                  accountId: 'JDSPORT001',
+                  companyName: 'JD Sports Fashion PLC',
+                  tradingAs: 'JD Sports',
+                  address: 'Hollinsbrook Way, Pilsworth, Bury, BL9 8RR, United Kingdom',
+                  contactName: 'James Wilson',
+                  contactEmail: 'procurement@jdsports.co.uk',
+                  contactPhone: '+44 161 393 7000',
+                  creditLimit: 200000,
                   currency: 'GBP',
                   paymentTerms: '30 days',
                   accountStatus: 'Active',
                   lastSyncDate: '2025-01-06 15:30:00',
+                  totalOrders: 4204,
+                  totalSpend: 2687300
+                },
+                'Harrods': {
+                  accountId: 'HARROD001',
+                  companyName: 'Harrods Limited',
+                  tradingAs: 'Harrods',
+                  address: '87-135 Brompton Road, Knightsbridge, London, SW1X 7XL, United Kingdom',
+                  contactName: 'Victoria Chen',
+                  contactEmail: 'procurement@harrods.com',
+                  contactPhone: '+44 20 7730 1234',
+                  creditLimit: 250000,
+                  currency: 'GBP',
+                  paymentTerms: '30 days',
+                  accountStatus: 'Active',
+                  lastSyncDate: '2025-01-06 15:28:00',
+                  totalOrders: 1956,
+                  totalSpend: 1892400
+                },
+                'Wasabi': {
+                  accountId: 'WASABI001',
+                  companyName: 'Wasabi Company Holdings Ltd',
+                  tradingAs: 'Wasabi',
+                  address: '1 Rosebery Avenue, London, EC1R 4TF, United Kingdom',
+                  contactName: 'Daniel Park',
+                  contactEmail: 'procurement@wasabi.uk.com',
+                  contactPhone: '+44 20 7833 8000',
+                  creditLimit: 75000,
+                  currency: 'GBP',
+                  paymentTerms: '30 days',
+                  accountStatus: 'Active',
+                  lastSyncDate: '2025-01-06 15:25:00',
                   totalOrders: 1204,
                   totalSpend: 687300
                 },
-                'Nike Europe': {
-                  customerId: 'NIKEEU001',
-                  companyName: 'Nike Europe BV',
-                  tradingAs: 'Nike Europe',
-                  address: 'One Bowerman Drive, Hilversum, 1217 JG, Netherlands',
-                  contactName: 'Jan de Vries',
-                  contactEmail: 'supply@nike.eu',
-                  contactPhone: '+31 35 555 1234',
+                'Schuh': {
+                  accountId: 'SCHUH001',
+                  companyName: 'Schuh Limited',
+                  tradingAs: 'Schuh',
+                  address: '1 Lochside Avenue, Edinburgh Park, Edinburgh, EH12 9DJ, United Kingdom',
+                  contactName: 'Craig Anderson',
+                  contactEmail: 'operations@schuh.co.uk',
+                  contactPhone: '+44 131 335 5500',
                   creditLimit: 100000,
-                  currency: 'EUR',
-                  paymentTerms: '45 days',
+                  currency: 'GBP',
+                  paymentTerms: '30 days',
                   accountStatus: 'Active',
-                  lastSyncDate: '2025-01-06 15:28:00',
-                  totalOrders: 956,
-                  totalSpend: 892400
+                  lastSyncDate: '2025-01-06 15:20:00',
+                  totalOrders: 856,
+                  totalSpend: 492400
                 }
               },
 
               dhConfig: {
-                'Hugo Boss': {
+                'Starbucks': {
                   costCenterEnabled: true,
                   requirePO: true,
                   approvalTier1Threshold: 500,
@@ -124,7 +211,6 @@
                   emailNotifications: true,
                   autoReorderEnabled: false,
                   customApprovalRules: 'Orders exceeding budget require Tier 2 approval',
-                  // NEW: Fields from Excel
                   restrictToQuicklistOnly: false,
                   restrictToContractOnly: false,
                   restrictToPriceListOnly: false,
@@ -139,7 +225,7 @@
                   executiveApprovalThreshold: 20000,
                   minimumOrderValue: 50
                 },
-                'Adidas UK': {
+                'JD Sports': {
                   costCenterEnabled: true,
                   requirePO: false,
                   approvalTier1Threshold: 1000,
@@ -164,35 +250,60 @@
                   executiveApprovalThreshold: 25000,
                   minimumOrderValue: 100
                 },
-                'Nike Europe': {
+                'Wasabi': {
+                  costCenterEnabled: true,
+                  requirePO: false,
+                  approvalTier1Threshold: 300,
+                  approvalTier2Threshold: 1500,
+                  budgetExceededApproval: true,
+                  budgetPeriod: 'monthly',
+                  maxGrabsPerUser: 8,
+                  emailNotifications: true,
+                  autoReorderEnabled: true,
+                  customApprovalRules: 'Fast-food retail - quick approval chain',
+                  restrictToQuicklistOnly: true,
+                  restrictToContractOnly: false,
+                  restrictToPriceListOnly: false,
+                  maxProductPrice: 500,
+                  maxOrderAmount: 5000,
+                  allOrdersRequireApproval: false,
+                  preapproveQuicklist: true,
+                  preapproveContract: true,
+                  preventExceedBudget: true,
+                  showBudgetExceedMessage: true,
+                  enableExecutiveApproval: false,
+                  executiveApprovalThreshold: 10000,
+                  minimumOrderValue: 25
+                },
+                'Schuh': {
                   costCenterEnabled: true,
                   requirePO: true,
-                  approvalTier1Threshold: 750,
-                  approvalTier2Threshold: 3000,
+                  approvalTier1Threshold: 500,
+                  approvalTier2Threshold: 2500,
                   budgetExceededApproval: true,
-                  budgetPeriod: 'quarterly',
-                  maxGrabsPerUser: 20,
+                  budgetPeriod: 'monthly',
+                  maxGrabsPerUser: 12,
                   emailNotifications: true,
                   autoReorderEnabled: false,
-                  customApprovalRules: 'Multi-currency handling with EUR base',
+                  customApprovalRules: 'Footwear retail - standard approval',
                   restrictToQuicklistOnly: false,
-                  restrictToContractOnly: true,
-                  restrictToPriceListOnly: false,
-                  maxProductPrice: 2000,
-                  maxOrderAmount: 20000,
-                  allOrdersRequireApproval: true,
-                  preapproveQuicklist: false,
+                  restrictToContractOnly: false,
+                  restrictToPriceListOnly: true,
+                  maxProductPrice: 800,
+                  maxOrderAmount: 8000,
+                  allOrdersRequireApproval: false,
+                  preapproveQuicklist: true,
                   preapproveContract: true,
-                  preventExceedBudget: false,
+                  preventExceedBudget: true,
                   showBudgetExceedMessage: true,
-                  enableExecutiveApproval: true,
-                  executiveApprovalThreshold: 30000,
-                  minimumOrderValue: 75
+                  enableExecutiveApproval: false,
+                  executiveApprovalThreshold: 15000,
+                  minimumOrderValue: 40
                 }
               },
 
               costCenters: {
-                'Hugo Boss': [
+                'Starbucks': [
                   { id: 1, name: 'Store Consumables', budget: 8500, period: 'monthly', used: 7820, users: 12, active: true },
                   { id: 2, name: 'Packaging & Bags', budget: 12000, period: 'monthly', used: 10200, users: 45, active: true },
                   { id: 3, name: 'Hangers & Fixtures', budget: 15000, period: 'monthly', used: 14100, users: 38, active: true },
@@ -204,28 +315,38 @@
                   { id: 9, name: 'Washroom Supplies', budget: 2500, period: 'monthly', used: 1800, users: 52, active: true },
                   { id: 10, name: 'Gift Wrap & Bags', budget: 6000, period: 'monthly', used: 4200, users: 14, active: true }
                 ],
-                'Adidas UK': [
+                'JD Sports': [
                   { id: 1, name: 'Store Consumables', budget: 25000, period: 'monthly', used: 18700, users: 34, active: true },
                   { id: 2, name: 'Hangers & Fixtures', budget: 15000, period: 'monthly', used: 9800, users: 22, active: true },
                   { id: 3, name: 'Packaging & Bags', budget: 8000, period: 'monthly', used: 6200, users: 48, active: true }
                 ],
-                'Nike Europe': [
-                  { id: 1, name: 'Store Consumables', budget: 30000, period: 'quarterly', used: 22400, users: 28, active: true },
-                  { id: 2, name: 'Cleaning Supplies', budget: 12000, period: 'quarterly', used: 8900, users: 15, active: true },
-                  { id: 3, name: 'Packaging & Display', budget: 18000, period: 'quarterly', used: 12300, users: 67, active: true }
+                'Harrods': [
+                  { id: 1, name: 'Food Hall Consumables', budget: 30000, period: 'quarterly', used: 22400, users: 28, active: true },
+                  { id: 2, name: 'Luxury Packaging', budget: 25000, period: 'quarterly', used: 18900, users: 15, active: true },
+                  { id: 3, name: 'Gift Wrapping', budget: 18000, period: 'quarterly', used: 12300, users: 67, active: true }
+                ],
+                'Wasabi': [
+                  { id: 1, name: 'Takeaway Packaging', budget: 15000, period: 'monthly', used: 12400, users: 45, active: true },
+                  { id: 2, name: 'Store Consumables', budget: 8000, period: 'monthly', used: 5900, users: 45, active: true },
+                  { id: 3, name: 'Cleaning & Hygiene', budget: 6000, period: 'monthly', used: 4300, users: 45, active: true }
+                ],
+                'Schuh': [
+                  { id: 1, name: 'Carrier Bags', budget: 20000, period: 'monthly', used: 16400, users: 55, active: true },
+                  { id: 2, name: 'Store Consumables', budget: 10000, period: 'monthly', used: 7200, users: 55, active: true },
+                  { id: 3, name: 'Cleaning Supplies', budget: 5000, period: 'monthly', used: 3100, users: 55, active: true }
                 ]
               },
 
               get currentSageData() {
-                return this.sageData[this.selectedCustomer] || {};
+                return this.sageData[this.selectedAccount] || {};
               },
 
               get currentDHConfig() {
-                return this.dhConfig[this.selectedCustomer] || {};
+                return this.dhConfig[this.selectedAccount] || {};
               },
 
               get currentCostCenters() {
-                return this.costCenters[this.selectedCustomer] || [];
+                return this.costCenters[this.selectedAccount] || [];
               },
 
               get totalBudget() {
@@ -250,7 +371,7 @@
                 this.syncing = true;
                 setTimeout(() => {
                   this.syncing = false;
-                  this.sageData[this.selectedCustomer].lastSyncDate = new Date().toISOString().slice(0, 19).replace('T', ' ');
+                  this.sageData[this.selectedAccount].lastSyncDate = new Date().toISOString().slice(0, 19).replace('T', ' ');
                   this.showSuccess('Customer data synced from Sage successfully');
                 }, 1500);
               },
@@ -309,7 +430,7 @@
               },
 
               saveCostCenter() {
-                const ccList = this.costCenters[this.selectedCustomer];
+                const ccList = this.costCenters[this.selectedAccount];
                 const index = ccList.findIndex(c => c.id === this.editingCostCenter.id);
                 if (index > -1) {
                   ccList[index] = this.editingCostCenter;
@@ -324,7 +445,7 @@
               },
 
               addCostCenter() {
-                const ccList = this.costCenters[this.selectedCustomer];
+                const ccList = this.costCenters[this.selectedAccount];
                 const newId = Math.max(...ccList.map(c => c.id)) + 1;
                 ccList.push({
                   id: newId,
@@ -403,13 +524,238 @@
               <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
                 Select Customer
               </label>
-              <select x-model="selectedCustomer"
+              <select x-model="selectedAccount"
                 class="w-full px-4 py-2 text-lg font-medium border border-gray-300 rounded-lg md:w-96 focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                <template x-for="customer in customers" :key="customer.id">
-                  <option :value="customer.name" x-text="customer.name + ' (' + customer.id + ')'"></option>
+                <template x-for="account in accounts" :key="account.id">
+                  <option :value="account.name" x-text="account.name + ' (' + account.id + ')'"></option>
                 </template>
               </select>
             </div>
+
+            <!-- User Roles Section - MOST IMPORTANT FOR DEMO -->
+            <div class="p-6 mb-6 bg-white border-2 border-blue-500 rounded-lg shadow-sm dark:bg-gray-800 dark:border-blue-400">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                  <div class="flex items-center justify-center w-10 h-10 bg-blue-100 rounded-lg dark:bg-blue-900/30">
+                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <h2 class="text-xl font-bold text-gray-900 dark:text-white">User Roles</h2>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                      <span x-text="currentUserRoles.length"></span> roles configured •
+                      <span x-text="totalRoleUsers"></span> total users
+                    </p>
+                  </div>
+                </div>
+                <span class="px-3 py-1 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full dark:bg-blue-900/30 dark:text-blue-400">
+                  ROLE-BASED ACCESS
+                </span>
+              </div>
+
+              <!-- Roles Table -->
+              <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                  <thead class="bg-gray-50 dark:bg-gray-900">
+                    <tr>
+                      <th class="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase dark:text-gray-300">Role</th>
+                      <th class="px-4 py-3 text-xs font-semibold tracking-wider text-center text-gray-700 uppercase dark:text-gray-300">
+                        <div class="flex items-center justify-center gap-1">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                          </svg>
+                          Products Visible
+                        </div>
+                      </th>
+                      <th class="px-4 py-3 text-xs font-semibold tracking-wider text-center text-gray-700 uppercase dark:text-gray-300">Users</th>
+                      <th class="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase dark:text-gray-300">Cost Centers Access</th>
+                      <th class="px-4 py-3 text-xs font-semibold tracking-wider text-center text-gray-700 uppercase dark:text-gray-300">Price List</th>
+                      <th class="px-4 py-3 text-xs font-semibold tracking-wider text-center text-gray-700 uppercase dark:text-gray-300">Can Approve</th>
+                      <th class="px-4 py-3 text-xs font-semibold tracking-wider text-center text-gray-700 uppercase dark:text-gray-300">Status</th>
+                      <th class="px-4 py-3 text-xs font-semibold tracking-wider text-right text-gray-700 uppercase dark:text-gray-300">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody class="bg-white divide-y divide-gray-200 dark:bg-gray-800 dark:divide-gray-700">
+                    <template x-for="role in currentUserRoles" :key="role.id">
+                      <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                        <td class="px-4 py-4">
+                          <div>
+                            <p class="text-sm font-semibold text-gray-900 dark:text-white" x-text="role.name"></p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400" x-text="role.description"></p>
+                          </div>
+                        </td>
+                        <td class="px-4 py-4 text-center">
+                          <span class="inline-flex items-center px-3 py-1 text-lg font-bold text-blue-700 bg-blue-100 rounded-full dark:bg-blue-900/30 dark:text-blue-400" x-text="role.productsVisible"></span>
+                        </td>
+                        <td class="px-4 py-4 text-center">
+                          <span class="text-sm font-medium text-gray-900 dark:text-white" x-text="role.users"></span>
+                        </td>
+                        <td class="px-4 py-4">
+                          <div class="flex flex-wrap gap-1 max-w-xs">
+                            <template x-for="cc in role.costCenters.slice(0, 3)" :key="cc">
+                              <span class="px-2 py-0.5 text-xs font-medium text-gray-700 bg-gray-100 rounded dark:bg-gray-700 dark:text-gray-300" x-text="cc"></span>
+                            </template>
+                            <template x-if="role.costCenters.length > 3">
+                              <span class="px-2 py-0.5 text-xs font-medium text-gray-500 bg-gray-50 rounded dark:bg-gray-600 dark:text-gray-400" x-text="'+' + (role.costCenters.length - 3) + ' more'"></span>
+                            </template>
+                          </div>
+                        </td>
+                        <td class="px-4 py-4 text-center">
+                          <span class="px-2 py-1 text-xs font-medium rounded"
+                            :class="role.priceList === 'Corporate Rate' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400' :
+                                   role.priceList === 'Premium Rate' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' :
+                                   role.priceList === 'Bulk Rate' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                                   'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'"
+                            x-text="role.priceList"></span>
+                        </td>
+                        <td class="px-4 py-4 text-center">
+                          <template x-if="role.canApprove">
+                            <span class="inline-flex items-center justify-center w-6 h-6 text-green-600 bg-green-100 rounded-full dark:bg-green-900/30 dark:text-green-400">
+                              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                              </svg>
+                            </span>
+                          </template>
+                          <template x-if="!role.canApprove">
+                            <span class="inline-flex items-center justify-center w-6 h-6 text-gray-400 bg-gray-100 rounded-full dark:bg-gray-700 dark:text-gray-500">
+                              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                              </svg>
+                            </span>
+                          </template>
+                        </td>
+                        <td class="px-4 py-4 text-center">
+                          <span class="px-2 py-1 text-xs font-medium rounded-full"
+                            :class="role.active ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400'"
+                            x-text="role.active ? 'Active' : 'Inactive'"></span>
+                        </td>
+                        <td class="px-4 py-4 text-right">
+                          <button @click="openEditRole(role)" class="text-sm font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300">
+                            Edit
+                          </button>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Demo Callout -->
+              <div class="p-4 mt-4 border-l-4 border-blue-500 rounded-r-lg bg-blue-50 dark:bg-blue-900/20">
+                <div class="flex items-start gap-3">
+                  <svg class="w-5 h-5 mt-0.5 text-blue-600 dark:text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  <div>
+                    <p class="text-sm font-semibold text-blue-800 dark:text-blue-300">
+                      Role-Based Product Visibility
+                    </p>
+                    <p class="mt-1 text-sm text-blue-700 dark:text-blue-400">
+                      Each role sees a different subset of products. Head Office users see <strong x-text="currentUserRoles[0]?.productsVisible || 0"></strong> products,
+                      while Store users see <strong x-text="currentUserRoles[currentUserRoles.length - 1]?.productsVisible || 0"></strong> products.
+                      Products are automatically filtered based on user role assignment.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Edit Role Modal -->
+            <template x-if="editRoleModal && editingRole">
+              <div class="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black bg-opacity-50"
+                @click.self="editRoleModal = false">
+                <div class="w-full max-w-2xl bg-white rounded-lg shadow-xl dark:bg-gray-800"
+                  @click.stop>
+                  <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                      <h3 class="text-xl font-bold text-gray-900 dark:text-white">Edit Role: <span x-text="editingRole.name"></span></h3>
+                      <button @click="editRoleModal = false" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                      </button>
+                    </div>
+
+                    <div class="space-y-4">
+                      <div class="grid grid-cols-2 gap-4">
+                        <div>
+                          <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Role Name</label>
+                          <input type="text" x-model="editingRole.name"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        </div>
+                        <div>
+                          <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description</label>
+                          <input type="text" x-model="editingRole.description"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        </div>
+                      </div>
+
+                      <div class="grid grid-cols-2 gap-4">
+                        <div>
+                          <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Products Visible</label>
+                          <input type="number" x-model="editingRole.productsVisible"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        </div>
+                        <div>
+                          <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Users Assigned</label>
+                          <input type="number" x-model="editingRole.users"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        </div>
+                      </div>
+
+                      <div>
+                        <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Price List</label>
+                        <select x-model="editingRole.priceList"
+                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                          <option value="Corporate Rate">Corporate Rate</option>
+                          <option value="Premium Rate">Premium Rate</option>
+                          <option value="Regional Rate">Regional Rate</option>
+                          <option value="Bulk Rate">Bulk Rate</option>
+                          <option value="Standard Rate">Standard Rate</option>
+                        </select>
+                      </div>
+
+                      <div class="flex items-center gap-6">
+                        <label class="flex items-center gap-3 cursor-pointer">
+                          <input type="checkbox" x-model="editingRole.canApprove"
+                            class="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600">
+                          <span class="text-sm font-medium text-gray-900 dark:text-white">Can Approve Orders</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer">
+                          <input type="checkbox" x-model="editingRole.active"
+                            class="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600">
+                          <span class="text-sm font-medium text-gray-900 dark:text-white">Active</span>
+                        </label>
+                      </div>
+
+                      <div>
+                        <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Cost Centers Access</label>
+                        <div class="p-3 border border-gray-200 rounded-lg dark:border-gray-700 max-h-32 overflow-y-auto">
+                          <div class="flex flex-wrap gap-2">
+                            <template x-for="cc in editingRole.costCenters" :key="cc">
+                              <span class="px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 rounded dark:bg-blue-900/30 dark:text-blue-400" x-text="cc"></span>
+                            </template>
+                          </div>
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Cost center assignments are managed in the Cost Centers section below</p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-3 mt-6">
+                      <button @click="editRoleModal = false"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600">
+                        Cancel
+                      </button>
+                      <button @click="saveRole()"
+                        class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600">
+                        Save Changes
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </template>
 
             <!-- Two Column Layout -->
             <div class="grid grid-cols-1 gap-6 mb-6 lg:grid-cols-2">
@@ -817,7 +1163,7 @@
                 <div class="flex items-center justify-between">
                   <div>
                     <h2 class="text-xl font-bold text-gray-900 dark:text-white">
-                      Cost Centers for <span x-text="selectedCustomer"></span>
+                      Cost Centers for <span x-text="selectedAccount"></span>
                     </h2>
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
                       <span x-text="currentCostCenters.length"></span> cost centers •

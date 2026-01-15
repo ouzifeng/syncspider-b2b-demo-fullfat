@@ -17,9 +17,10 @@
       'cartCount': 3,
       'user': {
         name: 'Sarah Mitchell',
-        email: 'sarah.mitchell@hugoboss.com',
-        company: 'Hugo Boss',
-        role: 'Buyer'
+        email: 'sarah.mitchell@starbucks.co.uk',
+        account: 'Starbucks',
+        store: 'London - Oxford Street',
+        role: 'Store Buyer'
       },
       'selectedCategory': 'all',
       'selectedCostCenter': 'all',
@@ -36,8 +37,8 @@
         { id: 8, name: 'Hand Sanitizer (5L)', sku: 'SAN-HAND-5L', price: 28.00, image: 'https://images.unsplash.com/photo-1584744982491-665216d95f8b?w=400&h=400&fit=crop', category: 'Cleaning Supplies', costCenter: 'Cleaning Supplies', stock: 800, unit: 'bottle', images: ['https://images.unsplash.com/photo-1584744982491-665216d95f8b?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1584744982491-665216d95f8b?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1584744982491-665216d95f8b?w=400&h=400&fit=crop'] },
         { id: 9, name: 'Security Tags', sku: 'SEC-TAG-STD', price: 35.00, image: 'https://www.securitytags.com/wp-content/uploads/2017/05/IMG_0410-Copy-2.jpg', category: 'Store Consumables', costCenter: 'Store Consumables', stock: 3500, unit: 'pack of 500', images: ['https://www.securitytags.com/wp-content/uploads/2017/05/IMG_0410-Copy-2.jpg', 'https://www.securitytags.com/wp-content/uploads/2017/05/IMG_0410-Copy-2.jpg', 'https://www.securitytags.com/wp-content/uploads/2017/05/IMG_0410-Copy-2.jpg'] },
         { id: 10, name: 'Mailing Bags (Branded)', sku: 'BAG-MAIL-BR', price: 9.99, image: 'https://www.oversolve.co.uk/wp-content/uploads/2022/01/snugzy.jpg', category: 'Packaging & Bags', costCenter: 'Packaging & Bags', stock: 6000, unit: 'pack of 200', images: ['https://www.oversolve.co.uk/wp-content/uploads/2022/01/snugzy.jpg', 'https://www.oversolve.co.uk/wp-content/uploads/2022/01/snugzy.jpg', 'https://www.oversolve.co.uk/wp-content/uploads/2022/01/snugzy.jpg'] },
-        { id: 11, name: 'Acrylic Display Stand', sku: 'DISP-ACR-A4', price: 32.50, image: 'https://displaypro.co.uk/cdn/shop/products/Displaypro3StepDisplayStandClearAcrylic.jpg?v=1743759837&width=1080', category: 'Hangers & Fixtures', costCenter: 'Hangers & Fixtures', stock: 120, unit: 'each', images: ['https://displaypro.co.uk/cdn/shop/products/Displaypro3StepDisplayStandClearAcrylic.jpg?v=1743759837&width=1080', 'https://displaypro.co.uk/cdn/shop/products/Displaypro3StepDisplayStandClearAcrylic.jpg?v=1743759837&width=1080', 'https://displaypro.co.uk/cdn/shop/products/Displaypro3StepDisplayStandClearAcrylic.jpg?v=1743759837&width=1080'] },
-        { id: 12, name: 'Gift Wrap Ribbon', sku: 'RIBBON-AST', price: 12.99, image: 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=400&h=400&fit=crop', category: 'Packaging & Bags', costCenter: 'Packaging & Bags', stock: 920, unit: 'assorted pack', images: ['https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=400&h=400&fit=crop'] }
+        { id: 11, name: 'Acrylic Display Stand', sku: 'DISP-ACR-A4', price: 32.50, image: 'https://displaypro.co.uk/cdn/shop/products/Displaypro3StepDisplayStandClearAcrylic.jpg?v=1743759837&width=1080', category: 'Hangers & Fixtures', costCenter: 'Hangers & Fixtures', stock: 3, unit: 'each', images: ['https://displaypro.co.uk/cdn/shop/products/Displaypro3StepDisplayStandClearAcrylic.jpg?v=1743759837&width=1080', 'https://displaypro.co.uk/cdn/shop/products/Displaypro3StepDisplayStandClearAcrylic.jpg?v=1743759837&width=1080', 'https://displaypro.co.uk/cdn/shop/products/Displaypro3StepDisplayStandClearAcrylic.jpg?v=1743759837&width=1080'] },
+        { id: 12, name: 'Gift Wrap Ribbon', sku: 'RIBBON-AST', price: 12.99, image: 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=400&h=400&fit=crop', category: 'Packaging & Bags', costCenter: 'Packaging & Bags', stock: 0, unit: 'assorted pack', images: ['https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=400&h=400&fit=crop'] }
       ],
       get filteredProducts() {
         let filtered = this.products;
@@ -62,6 +63,11 @@
       },
       formatPrice(price) {
         return '£' + price.toFixed(2);
+      },
+      getStockStatus(stock) {
+        if (stock === 0) return { label: 'Out of Stock', color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400' };
+        if (stock <= 5) return { label: 'Low Stock', color: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400' };
+        return { label: 'In Stock', color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' };
       }
     }"
     x-init="
@@ -177,17 +183,18 @@
                         <h3 class="text-base font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 line-clamp-2" x-text="product.name"></h3>
                       </a>
                       <p class="mb-1 text-xs text-gray-500 dark:text-gray-400">SKU: <span x-text="product.sku"></span></p>
-                      <p class="mb-3 text-xs text-gray-500 dark:text-gray-400">
-                        <span class="text-green-600 dark:text-green-400" x-text="product.stock"></span> in stock
-                      </p>
+                      <div class="mb-3 flex items-center gap-2">
+                        <span class="px-2 py-0.5 text-xs font-medium rounded-full" :class="getStockStatus(product.stock).color" x-text="getStockStatus(product.stock).label"></span>
+                        <span x-show="product.stock > 0 && product.stock <= 5" class="text-xs text-orange-600 dark:text-orange-400">Only <span x-text="product.stock"></span> left!</span>
+                        <span x-show="product.stock > 5" class="text-xs text-gray-500 dark:text-gray-400" x-text="product.stock + ' available'"></span>
+                      </div>
 
                       <div class="flex items-center justify-between">
                         <div>
                           <p class="text-2xl font-bold text-gray-900 dark:text-white" x-text="formatPrice(product.price)"></p>
                           <p class="text-xs text-gray-500 dark:text-gray-400">per <span x-text="product.unit"></span></p>
                         </div>
-                        <button @click="addToCart(product)" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
-                          Add to Cart
+                        <button @click="addToCart(product)" :disabled="product.stock === 0" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed" x-text="product.stock === 0 ? 'Out of Stock' : 'Add to Cart'">
                         </button>
                       </div>
                     </div>
@@ -208,17 +215,18 @@
                         <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400" x-text="product.name"></h3>
                       </a>
                       <p class="mb-1 text-sm text-gray-500 dark:text-gray-400">SKU: <span x-text="product.sku"></span></p>
-                      <p class="text-sm text-gray-500 dark:text-gray-400">
-                        <span class="text-green-600 dark:text-green-400" x-text="product.stock"></span> in stock
-                      </p>
+                      <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 text-xs font-medium rounded-full" :class="getStockStatus(product.stock).color" x-text="getStockStatus(product.stock).label"></span>
+                        <span x-show="product.stock > 0 && product.stock <= 5" class="text-xs text-orange-600 dark:text-orange-400">Only <span x-text="product.stock"></span> left!</span>
+                        <span x-show="product.stock > 5" class="text-xs text-gray-500 dark:text-gray-400" x-text="product.stock + ' available'"></span>
+                      </div>
                     </div>
                     <div class="flex flex-col items-end justify-between">
                       <div class="text-right">
                         <p class="text-2xl font-bold text-gray-900 dark:text-white" x-text="formatPrice(product.price)"></p>
                         <p class="text-xs text-gray-500 dark:text-gray-400">per <span x-text="product.unit"></span></p>
                       </div>
-                      <button @click="addToCart(product)" class="px-6 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
-                        Add to Cart
+                      <button @click="addToCart(product)" :disabled="product.stock === 0" class="px-6 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed" x-text="product.stock === 0 ? 'Out of Stock' : 'Add to Cart'">
                       </button>
                     </div>
                   </div>

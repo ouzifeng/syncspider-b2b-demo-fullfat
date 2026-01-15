@@ -5,7 +5,8 @@ document.addEventListener('alpine:init', () => {
       {
         id: 'ORD-2025-0342',
         orderNumber: 'ORD-2025-0342',
-        customer: 'Hugo Boss',
+        account: 'Starbucks',
+        customer: 'London - Oxford Street',
         buyer: 'Sarah Mitchell',
         costCenter: 'Janitorial Supplies',
         category: 'Janitorial Supplies',
@@ -24,7 +25,8 @@ document.addEventListener('alpine:init', () => {
       {
         id: 'ORD-2025-0341',
         orderNumber: 'ORD-2025-0341',
-        customer: 'Adidas UK',
+        account: 'JD Sports',
+        customer: 'Birmingham - Bullring',
         buyer: 'Marcus Webb',
         costCenter: 'Stationery & Office',
         category: 'Stationery & Office',
@@ -42,7 +44,8 @@ document.addEventListener('alpine:init', () => {
       {
         id: 'ORD-2025-0338',
         orderNumber: 'ORD-2025-0338',
-        customer: 'Hugo Boss',
+        account: 'Starbucks',
+        customer: 'Manchester - Trafford Centre',
         buyer: 'Jennifer Clarke',
         costCenter: 'Uniform & Apparel',
         category: 'Uniform & Apparel',
@@ -50,6 +53,9 @@ document.addEventListener('alpine:init', () => {
         totalValue: 1240.00,
         items: 5,
         status: 'fulfilled',
+        trackingNumber: 'DPD-UK8847291045',
+        carrier: 'DPD',
+        estimatedDelivery: '2025-01-08',
         notes: 'Retail staff uniforms for new store opening',
         orderItems: [
           { sku: 'TSHIRT-COT-WHT-L', name: 'Cotton T-Shirt White - Large', quantity: 100, unitPrice: 9.60 },
@@ -59,7 +65,8 @@ document.addEventListener('alpine:init', () => {
       {
         id: 'ORD-2025-0337',
         orderNumber: 'ORD-2025-0337',
-        customer: 'Nike Europe',
+        account: 'Wasabi',
+        customer: 'Amsterdam - Flagship',
         buyer: 'Jan de Vries',
         costCenter: 'Corporate Gifts',
         category: 'Corporate Gifts',
@@ -77,7 +84,8 @@ document.addEventListener('alpine:init', () => {
       {
         id: 'ORD-2025-0336',
         orderNumber: 'ORD-2025-0336',
-        customer: 'Adidas UK',
+        account: 'JD Sports',
+        customer: 'Leeds - Trinity',
         buyer: 'Emma Richardson',
         costCenter: 'Marketing',
         category: 'Marketing Materials',
@@ -85,6 +93,9 @@ document.addEventListener('alpine:init', () => {
         totalValue: 1890.75,
         items: 20,
         status: 'delivered',
+        trackingNumber: 'UPS-1Z999AA10123456784',
+        carrier: 'UPS',
+        deliveredDate: '2024-12-28',
         notes: 'Trade show materials - booth setup',
         orderItems: [
           { sku: 'LANYARD-POLY-BLK', name: 'Polyester Lanyard - Black', quantity: 1000, unitPrice: 1.20 },
@@ -95,7 +106,8 @@ document.addEventListener('alpine:init', () => {
       {
         id: 'ORD-2025-0335',
         orderNumber: 'ORD-2025-0335',
-        customer: 'Nike Europe',
+        account: 'Harrods',
+        customer: 'Knightsbridge',
         buyer: 'Lisa Anderson',
         costCenter: 'Events',
         category: 'Events',
@@ -113,7 +125,8 @@ document.addEventListener('alpine:init', () => {
       {
         id: 'ORD-2025-0334',
         orderNumber: 'ORD-2025-0334',
-        customer: 'Hugo Boss',
+        account: 'Starbucks',
+        customer: 'London - Liverpool Street',
         buyer: 'Thomas Mueller',
         costCenter: 'Retail Operations',
         category: 'Store Supplies',
@@ -130,7 +143,8 @@ document.addEventListener('alpine:init', () => {
       {
         id: 'ORD-2025-0333',
         orderNumber: 'ORD-2025-0333',
-        customer: 'Adidas UK',
+        account: 'JD Sports',
+        customer: 'Manchester - Arndale',
         buyer: 'David Thompson',
         costCenter: 'Training Materials',
         category: 'Training',
@@ -148,7 +162,8 @@ document.addEventListener('alpine:init', () => {
       {
         id: 'ORD-2025-0332',
         orderNumber: 'ORD-2025-0332',
-        customer: 'Nike Europe',
+        account: 'Harrods',
+        customer: 'Knightsbridge',
         buyer: 'Sophie Martin',
         costCenter: 'Corporate Gifts',
         category: 'Corporate Gifts',
@@ -166,7 +181,8 @@ document.addEventListener('alpine:init', () => {
       {
         id: 'ORD-2025-0331',
         orderNumber: 'ORD-2025-0331',
-        customer: 'Hugo Boss',
+        account: 'Starbucks',
+        customer: 'Edinburgh - Princes Street',
         buyer: 'Rachel Green',
         costCenter: 'Marketing',
         category: 'Marketing Materials',
@@ -184,7 +200,8 @@ document.addEventListener('alpine:init', () => {
       {
         id: 'ORD-2025-0330',
         orderNumber: 'ORD-2025-0330',
-        customer: 'Adidas UK',
+        account: 'JD Sports',
+        customer: 'Glasgow - Buchanan Street',
         buyer: 'Michael Brown',
         costCenter: 'Events',
         category: 'Events',
@@ -201,7 +218,8 @@ document.addEventListener('alpine:init', () => {
       {
         id: 'ORD-2025-0329',
         orderNumber: 'ORD-2025-0329',
-        customer: 'Nike Europe',
+        account: 'Harrods',
+        customer: 'Knightsbridge',
         buyer: 'Anna Schmidt',
         costCenter: 'Retail Operations',
         category: 'Store Supplies',
@@ -219,7 +237,8 @@ document.addEventListener('alpine:init', () => {
       {
         id: 'ORD-2025-0328',
         orderNumber: 'ORD-2025-0328',
-        customer: 'Hugo Boss',
+        account: 'Starbucks',
+        customer: 'Bristol - Cabot Circus',
         buyer: 'Peter Johnson',
         costCenter: 'Corporate Gifts',
         category: 'Corporate Gifts',
@@ -236,7 +255,8 @@ document.addEventListener('alpine:init', () => {
       {
         id: 'ORD-2025-0327',
         orderNumber: 'ORD-2025-0327',
-        customer: 'Adidas UK',
+        account: 'JD Sports',
+        customer: 'Newcastle - Eldon Square',
         buyer: 'Claire Wilson',
         costCenter: 'Stationery & Office',
         category: 'Stationery & Office',
@@ -254,7 +274,8 @@ document.addEventListener('alpine:init', () => {
       {
         id: 'ORD-2025-0326',
         orderNumber: 'ORD-2025-0326',
-        customer: 'Nike Europe',
+        account: 'Harrods',
+        customer: 'Knightsbridge',
         buyer: 'Carlos Rodriguez',
         costCenter: 'Marketing',
         category: 'Marketing Materials',
@@ -272,11 +293,11 @@ document.addEventListener('alpine:init', () => {
     ],
 
     // Available options
-    allCustomers: ['Hugo Boss', 'Adidas UK', 'Nike Europe'],
+    allAccounts: ['Starbucks', 'JD Sports', 'Harrods', 'Wasabi', 'Schuh'],
 
     // Filters
     searchQuery: '',
-    filterCustomer: 'all',
+    filterAccount: 'all',
     filterStatus: 'all',
     filterDateRange: 'all',
 
@@ -284,13 +305,18 @@ document.addEventListener('alpine:init', () => {
     orderDetailsModal: false,
     selectedOrder: null,
 
+    // Tracking input
+    trackingInput: '',
+    carrierInput: '',
+    showTrackingForm: false,
+
     // Success message
     successMessage: '',
 
     // Computed: Filtered orders
     get filteredOrders() {
       return this.orders.filter(order => {
-        if (this.filterCustomer !== 'all' && order.customer !== this.filterCustomer) return false;
+        if (this.filterAccount !== 'all' && order.account !== this.filterAccount) return false;
         if (this.filterStatus !== 'all' && order.status !== this.filterStatus) return false;
 
         if (this.filterDateRange !== 'all') {
@@ -348,6 +374,19 @@ document.addEventListener('alpine:init', () => {
     updateOrderStatus(order, newStatus) {
       order.status = newStatus;
       this.showSuccess(`Order ${order.orderNumber} status updated to ${this.getStatusLabel(newStatus)}`);
+    },
+
+    openTrackingForm(order) {
+      this.trackingInput = order.trackingNumber || '';
+      this.carrierInput = order.carrier || '';
+      this.showTrackingForm = true;
+    },
+
+    saveTracking(order) {
+      order.trackingNumber = this.trackingInput;
+      order.carrier = this.carrierInput;
+      this.showTrackingForm = false;
+      this.showSuccess(`Tracking info updated for ${order.orderNumber}`);
     },
 
     getOrderItems(order) {
